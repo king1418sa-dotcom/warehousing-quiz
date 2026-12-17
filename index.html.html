@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>اختبار إدارة المستودعات والمخزون التفاعلي (L1–L5)</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #0f4c81;
+      --primary-hover: #0b3a63;
+      --primary-soft: #e0eefb;
+      --accent: #0d9488;
+      --accent-soft: #ccfbf1;
+      --correct: #15803d;
+      --correct-bg: #dcfce7;
+      --correct-border: #22c55e;
+      --wrong: #b91c1c;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #ef4444;
+      --warn: #a16207;
+      --warn-bg: #fef9c3;
+      --warn-border: #eab308;
+      --highlight-yellow: #fff59d;
+      --highlight-yellow-border: #eab308;
+      --highlight-yellow-text: #1c1917;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Arabic", "Geeza Pro", "Tahoma", Arial, sans-serif;
+      --font-en: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #1a2640;
+      --border: #273552;
+      --border-strong: #3a4c70;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --correct: #4ade80;
+      --correct-bg: rgba(34, 197, 94, 0.16);
+      --correct-border: #22c55e;
+      --wrong: #f87171;
+      --wrong-bg: rgba(239, 68, 68, 0.16);
+      --wrong-border: #ef4444;
+      --warn: #facc15;
+      --warn-bg: rgba(234, 179, 8, 0.14);
+      --warn-border: #eab308;
+      --highlight-yellow: rgba(250, 204, 21, 0.25);
+      --highlight-yellow-border: #eab308;
+      --highlight-yellow-text: #fef9c3;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .app-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      margin: 0;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      margin: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-alt);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #0f4c81 0%, #0b3a63 55%, #0d7377 100%);
+      color: #ffffff;
+      border: none;
+      padding: 24px 22px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      left: -60px;
+      top: -60px;
+      pointer-events: none;
+    }
+
+    .hero-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.38rem;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .hero-card p {
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+      opacity: 0.92;
+      max-width: 640px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Resume banner */
+    .resume-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .resume-banner strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .resume-banner span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Section labels */
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .small-link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .small-link-btn:hover {
+      background: var(--primary-soft);
+    }
+
+    /* Lecture Grid */
+    .lecture-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .lec-item {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.15s ease;
+      user-select: none;
+      text-align: right;
+    }
+
+    .lec-item:hover {
+      border-color: var(--primary);
+    }
+
+    .lec-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .lec-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .lec-item.selected .lec-check {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .lec-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .lec-code {
+      font-family: var(--font-en);
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--primary);
+      direction: ltr;
+    }
+
+    .lec-count {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      background: var(--surface);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .lec-title {
+      font-family: var(--font-en);
+      direction: ltr;
+      text-align: left;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Mode selector */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .mode-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: right;
+    }
+
+    .mode-card:hover {
+      border-color: var(--primary);
+    }
+
+    .mode-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mode-card strong {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.94rem;
+      margin-bottom: 4px;
+    }
+
+    .mode-card p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      line-height: 1.45;
+    }
+
+    /* Settings row */
+    .settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-chip input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .count-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .count-picker select {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(15, 76, 129, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--border);
+    }
+
+    .btn-danger {
+      background: var(--wrong-bg);
+      color: var(--wrong);
+      border: 1px solid var(--wrong-border);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
+    .notice-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      margin-top: 12px;
+    }
+
+    .notice-box strong {
+      color: var(--warn);
+    }
+
+    /* Quiz Top Sticky Bar */
+    .quiz-hud {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      padding: 8px 0 10px;
+      margin-bottom: 8px;
+    }
+
+    .hud-inner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-neutral { background: var(--surface-alt); border: 1px solid var(--border); color: var(--text-muted); }
+    .pill-correct { background: var(--correct-bg); color: var(--correct); }
+    .pill-wrong { background: var(--wrong-bg); color: var(--wrong); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Question Card */
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .q-tags {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      direction: ltr;
+    }
+
+    .q-tag {
+      font-family: var(--font-en);
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .q-page-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .flag-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-soft);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .flag-btn.flagged {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .q-text {
+      font-family: var(--font-en);
+      direction: ltr;
+      text-align: left;
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text);
+      margin: 0 0 18px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      direction: ltr;
+    }
+
+    .opt-btn {
+      width: 100%;
+      min-height: 54px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-family: var(--font-en);
+      font-size: 0.96rem;
+      font-weight: 500;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .opt-key {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .opt-text {
+      flex: 1;
+      color: var(--text);
+    }
+
+    .opt-status {
+      font-size: 1.1rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Option states */
+    .opt-btn.selected-exam {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      border-width: 2px;
+    }
+    .opt-btn.selected-exam .opt-key {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--correct-border);
+      background: var(--correct-bg);
+      border-width: 2px;
+    }
+    .opt-btn.correct .opt-key {
+      background: var(--correct-border);
+      border-color: var(--correct-border);
+      color: #fff;
+    }
+    .opt-btn.correct .opt-status {
+      color: var(--correct);
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--wrong-border);
+      background: var(--wrong-bg);
+      border-width: 2px;
+    }
+    .opt-btn.wrong .opt-key {
+      background: var(--wrong-border);
+      border-color: var(--wrong-border);
+      color: #fff;
+    }
+    .opt-btn.wrong .opt-status {
+      color: var(--wrong);
+    }
+
+    .opt-btn.dimmed {
+      opacity: 0.65;
+    }
+
+    .opt-btn.yellow-key {
+      background: var(--highlight-yellow);
+      border-color: var(--highlight-yellow-border);
+      border-width: 2px;
+    }
+    .opt-btn.yellow-key .opt-key {
+      background: #eab308;
+      border-color: #ca8a04;
+      color: #1c1917;
+    }
+    .opt-btn.yellow-key .opt-text {
+      color: var(--highlight-yellow-text);
+      font-weight: 700;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.ok {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct);
+    }
+
+    .feedback-box.bad {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong);
+    }
+
+    .feedback-sub {
+      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .q-note {
+      margin-top: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.81rem;
+      font-weight: 600;
+    }
+
+    .quiz-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .kb-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      margin-top: 10px;
+    }
+
+    /* Question Map Drawer */
+    .qmap-wrap {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .qmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .qmap-dot {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qmap-dot.current {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .qmap-dot.ok { background: var(--correct-bg); border-color: var(--correct-border); color: var(--correct); }
+    .qmap-dot.bad { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong); }
+    .qmap-dot.answered { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .qmap-dot.flagged::after {
+      content: "★";
+      position: absolute;
+      top: -5px;
+      left: -3px;
+      font-size: 11px;
+      color: #eab308;
+    }
+
+    /* Results */
+    .result-hero {
+      text-align: center;
+      padding: 26px 20px;
+    }
+
+    .gauge-wrap {
+      width: 146px;
+      height: 146px;
+      margin: 0 auto 14px;
+      position: relative;
+    }
+
+    .gauge-wrap svg {
+      transform: rotate(-90deg);
+      width: 146px;
+      height: 146px;
+    }
+
+    .gauge-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-pct {
+      font-size: 1.9rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .gauge-sub {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 18px 0 8px;
+    }
+
+    @media (max-width: 560px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-box .num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .breakdown-row {
+      margin-bottom: 12px;
+    }
+    .breakdown-row:last-child { margin-bottom: 0; }
+    .breakdown-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+    .breakdown-bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .breakdown-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.35s ease;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    /* Filter tabs */
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Answer Key search & controls */
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .ak-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+    }
+
+    .ak-card .q-text {
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+    }
+
+    .ak-card .opt-btn {
+      min-height: 42px;
+      padding: 8px 12px;
+      font-size: 0.89rem;
+      cursor: default;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      margin-top: 22px;
+      padding: 8px 12px;
+    }
+
+    /* Custom in-page modal (replaces window.confirm) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .modal-box p {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Mobile tweaks */
+    @media (max-width: 480px) {
+      .app-wrap { padding: 12px 10px 40px; }
+      .card { padding: 15px; }
+      .q-text { font-size: 1.02rem; }
+      .opt-btn { font-size: 0.9rem; padding: 10px 12px; }
+      .kb-hint { display: none; }
+      .quiz-nav .btn { flex: 1; padding: 11px 12px; font-size: 0.88rem; }
+    }
+
+    /* Print */
+    @media print {
+      .topbar, .quiz-hud, .search-bar, .filter-tabs, .no-print, .footer-note, .modal-overlay { display: none !important; }
+      body { background: #fff; color: #000; }
+      .app-wrap { max-width: 100%; padding: 0; }
+      .card, .ak-card { box-shadow: none; border: 1px solid #cbd5e1; margin-bottom: 10px; padding: 12px; }
+      .opt-btn.yellow-key { background: #fff59d !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">W</div>
+        <div class="brand-text">
+          <h1>بنك أسئلة إدارة المستودعات والمخزون</h1>
+          <p>130 سؤال MCQ • محاضرات L1 – L5 • يعمل بدون إنترنت</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnSound" title="تشغيل أو كتم الصوت" aria-label="الصوت">🔊</button>
+        <button class="icon-btn" id="btnTheme" title="الوضع الليلي / النهاري" aria-label="المظهر">🌙</button>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <main id="viewHome">
+      <section class="card hero-card">
+        <h2>اختبار تفاعلي شامل وجاهز للمشاركة</h2>
+        <p>جميع أسئلة ملف المراجعة مطابقة حرفياً مع الإجابات المظللة بالأصفر، مع تطبيق التعديل المطلوب على سؤال 30 في صفحة 13 (D) وإكمال سؤال 19 غير المظلل في صفحة 11 (B).</p>
+        <div class="hero-stats">
+          <span class="hero-pill">📚 5 محاضرات (L1–L5)</span>
+          <span class="hero-pill">📝 130 سؤالاً كاملاً</span>
+          <span class="hero-pill">📱 مناسب للجوال والكمبيوتر</span>
+          <span class="hero-pill">⚡ بدون نت أو تسجيل دخول</span>
+        </div>
+      </section>
+
+      <div id="resumeBanner" class="resume-banner hidden">
+        <div>
+          <strong>لديك جلسة سابقة محفوظة</strong>
+          <span id="resumeText"></span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary btn-sm" id="btnResume" type="button">متابعة</button>
+          <button class="btn btn-secondary btn-sm" id="btnDiscard" type="button">إلغاء</button>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="section-title">
+          <span>1. اختر المحاضرات المطلوبة</span>
+          <div>
+            <button class="small-link-btn" id="btnSelectAll" type="button">تحديد الكل</button>
+            <button class="small-link-btn" id="btnSelectNone" type="button">مسح</button>
+          </div>
+        </div>
+        <div class="lecture-grid" id="lectureGrid"></div>
+
+        <div class="notice-box">
+          <strong>ملاحظات دقيقة عن ملف الإجابات الأصلي:</strong><br />
+          • <strong>L3 – سؤال 30 (صفحة 13):</strong> تم تعديل الإجابة الصحيحة إلى <strong>D</strong> (Temperature-controlled storage and FIFO) بدلاً من <strong>A</strong> التي كانت مظللة في الملف.<br />
+          • <strong>L3 – سؤال 19 (صفحة 11):</strong> لم يكن عليه أي تظليل أصفر في الملف، فتم اعتماد الإجابة العلمية الصحيحة <strong>B</strong> (Durable metal brackets with a long shelf life).<br />
+          • باقي الأسئلة (128 سؤالاً) مطابقة تماماً للتظليل الأصفر في الملف.
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><span>2. اختر طريقة المراجعة</span></div>
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-card selected" data-mode="practice" type="button">
+            <strong>✅ تدريب فوري</strong>
+            <p>تختار الإجابة فيبين لك فوراً صح أو غلط مع إظهار الجواب الصحيح.</p>
+          </button>
+          <button class="mode-card" data-mode="exam" type="button">
+            <strong>⏱️ اختبار تجريبي</strong>
+            <p>تحل كل الأسئلة بدون كشف الإجابة، والنتيجة والتصحيح بعد التسليم.</p>
+          </button>
+          <button class="mode-card" data-mode="key" type="button">
+            <strong>🟡 مفتاح الإجابات</strong>
+            <p>استعراض كل الأسئلة مع تظليل الإجابات الصحيحة بالأصفر + بحث وطباعة.</p>
+          </button>
+        </div>
+
+        <div class="settings-row" id="quizSettingsRow">
+          <div class="toggle-list">
+            <label class="toggle-chip">
+              <input type="checkbox" id="chkShuffleQ" />
+              <span>خلط ترتيب الأسئلة</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="chkShuffleO" />
+              <span>خلط ترتيب الخيارات</span>
+            </label>
+          </div>
+          <div class="count-picker">
+            <label for="selCount">عدد الأسئلة:</label>
+            <select id="selCount">
+              <option value="all">الكل</option>
+              <option value="10">10 أسئلة</option>
+              <option value="20">20 سؤالاً</option>
+              <option value="30">30 سؤالاً</option>
+              <option value="50">50 سؤالاً</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px;">
+          <button class="btn btn-primary btn-full" id="btnStart" type="button">ابدأ الآن (130 سؤالاً)</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- QUIZ VIEW -->
+    <main id="viewQuiz" class="hidden">
+      <div class="quiz-hud">
+        <div class="hud-inner">
+          <div class="hud-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="icon-btn" id="btnHomeFromQuiz" title="العودة للرئيسية" type="button">🏠</button>
+              <span class="pill pill-neutral" id="hudCounter">1 / 130</span>
+              <span class="pill pill-neutral" id="hudTimer">00:00</span>
+            </div>
+            <div class="hud-badges">
+              <span class="pill pill-correct" id="hudOk">✓ 0</span>
+              <span class="pill pill-wrong" id="hudBad">✗ 0</span>
+              <button class="icon-btn" id="btnToggleMap" title="خريطة الأسئلة" type="button">🔢 الأسئلة</button>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="qMapWrap" class="qmap-wrap hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:0.82rem; font-weight:700;">
+            <span>انتقل لأي سؤال مباشرة:</span>
+            <button class="small-link-btn" id="btnCloseMap" type="button">إخفاء</button>
+          </div>
+          <div class="qmap-grid" id="qMapGrid"></div>
+        </div>
+      </div>
+
+      <section class="card" id="questionCard">
+        <div class="q-header">
+          <div class="q-tags">
+            <span class="q-tag" id="qTag">L1 • Q1</span>
+            <span class="q-page-tag" id="qPageTag">صفحة 1</span>
+          </div>
+          <button class="flag-btn" id="btnFlag" type="button">☆ تحديد للمراجعة</button>
+        </div>
+
+        <h2 class="q-text" id="qText"></h2>
+        <div class="options-list" id="optionsList"></div>
+
+        <div id="feedbackArea"></div>
+        <div id="noteArea"></div>
+
+        <div class="quiz-nav">
+          <button class="btn btn-secondary" id="btnPrev" type="button">→ السابق</button>
+          <button class="btn btn-accent hidden" id="btnFinishEarly" type="button">تسليم وإنهاء</button>
+          <button class="btn btn-primary" id="btnNext" type="button">التالي ←</button>
+        </div>
+        <div class="kb-hint">اختصارات لوحة المفاتيح: <strong>A / B / C / D</strong> أو <strong>1–4</strong> للاختيار • <strong>← / →</strong> للتنقل • <strong>F</strong> للتحديد بنجمة</div>
+      </section>
+    </main>
+
+    <!-- RESULTS VIEW -->
+    <main id="viewResults" class="hidden">
+      <section class="card result-hero">
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="11" />
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--primary)" id="gaugeCircle"
+              stroke-width="11" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73" />
+          </svg>
+          <div class="gauge-label">
+            <span class="gauge-pct" id="resPct">0%</span>
+            <span class="gauge-sub" id="resFraction">0 / 0</span>
+          </div>
+        </div>
+        <h2 id="resTitle" style="margin:0 0 4px; font-size:1.3rem;">أحسنت!</h2>
+        <p id="resSubtitle" style="margin:0; color:var(--text-soft); font-size:0.9rem;"></p>
+
+        <div class="stats-grid">
+          <div class="stat-box"><div class="num" style="color:var(--correct)" id="statOk">0</div><div class="lbl">إجابات صحيحة</div></div>
+          <div class="stat-box"><div class="num" style="color:var(--wrong)" id="statBad">0</div><div class="lbl">إجابات خاطئة</div></div>
+          <div class="stat-box"><div class="num" style="color:var(--text-soft)" id="statSkip">0</div><div class="lbl">لم يُجب عليها</div></div>
+          <div class="stat-box"><div class="num" style="color:var(--primary)" id="statTime">00:00</div><div class="lbl">الوقت المستغرق</div></div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn btn-danger hidden" id="btnRetryWrong" type="button">🔁 إعادة حل الأخطاء فقط</button>
+          <button class="btn btn-primary" id="btnRestartSame" type="button">🔄 إعادة نفس الاختبار</button>
+          <button class="btn btn-secondary" id="btnHomeFromRes" type="button">🏠 القائمة الرئيسية</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><span>الأداء حسب المحاضرة</span></div>
+        <div id="lectureBreakdown"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><span>مراجعة الإجابات</span></div>
+        <div class="filter-tabs" id="reviewFilters">
+          <button class="tab-btn active" data-filter="all" type="button">الكل</button>
+          <button class="tab-btn" data-filter="wrong" type="button">الخاطئة فقط</button>
+          <button class="tab-btn" data-filter="correct" type="button">الصحيحة فقط</button>
+          <button class="tab-btn" data-filter="skipped" type="button">غير المُجابة</button>
+          <button class="tab-btn" data-filter="flagged" type="button">المُحدّدة بنجمة ★</button>
+        </div>
+        <div id="reviewList"></div>
+      </section>
+    </main>
+
+    <!-- ANSWER KEY VIEW -->
+    <main id="viewKey" class="hidden">
+      <section class="card no-print">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0; font-size:1.15rem;">🟡 مفتاح الإجابات الكامل</h2>
+            <span id="akCountLabel" style="font-size:0.82rem; color:var(--text-soft);"></span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-secondary btn-sm" id="btnPrintKey" type="button">🖨️ طباعة / PDF</button>
+            <button class="btn btn-primary btn-sm" id="btnHomeFromKey" type="button">🏠 الرئيسية</button>
+          </div>
+        </div>
+        <div class="search-bar">
+          <input type="text" class="search-input" id="akSearch" placeholder="ابحث داخل الأسئلة أو الإجابات (مثلاً: FIFO, EOQ, AS/RS)..." />
+        </div>
+        <div class="filter-tabs" id="akLectureTabs"></div>
+      </section>
+      <div id="akList"></div>
+    </main>
+
+    <div class="footer-note">
+      مصمم للعمل المباشر على الجوال والكمبيوتر بدون إنترنت • يُفضّل فتح الملف بمتصفح Chrome أو Safari عند مشاركته عبر تطبيقات المحادثة.
+    </div>
+  </div>
+
+  <!-- Custom In-Page Modal -->
+  <div id="confirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <h3 id="confirmModalTitle">تأكيد إنهاء الاختبار</h3>
+      <p id="confirmModalMsg"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-sm" id="btnModalConfirm" type="button">نعم، إنهاء وعرض النتيجة</button>
+        <button class="btn btn-secondary btn-sm" id="btnModalCancel" type="button">متابعة الحل</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LECTURES = [
+      { code: "L1", title: "Introduction to Warehouse and Warehousing Management" },
+      { code: "L2", title: "Types of Stores and Materials Management" },
+      { code: "L3", title: "Inventory Planning and Control" },
+      { code: "L4", title: "Performance Evaluation in Storage Management" },
+      { code: "L5", title: "Optimization and Advanced Concepts in Storage Management" }
+    ];
+
+    const ALL_QUESTIONS = [
+      {"id":"L1-Q1","lecture":"L1","qnum":1,"page":1,"question":"Which statement best describes warehousing?","options":[{"key":"A","text":"The systematic storage, handling, and distribution of goods"},{"key":"B","text":"The negotiation of employee salaries and benefits"},{"key":"C","text":"The promotion of products through advertising campaigns"},{"key":"D","text":"The design and manufacture of finished products"}],"answer":"A","note":null,"badge":null},
+      {"id":"L1-Q2","lecture":"L1","qnum":2,"page":1,"question":"How does warehousing connect production and consumption?","options":[{"key":"A","text":"It requires production and consumption to occur at the same time"},{"key":"B","text":"It prevents organizations from holding any inventory"},{"key":"C","text":"It provides a buffer that helps manage changes in supply and demand"},{"key":"D","text":"It replaces production planning with marketing activities"}],"answer":"C","note":null,"badge":null},
+      {"id":"L1-Q3","lecture":"L1","qnum":3,"page":1,"question":"Which situation best demonstrates the buffering role of a warehouse?","options":[{"key":"A","text":"A finance team prepares employee salary payments"},{"key":"B","text":"Stored goods help meet demand when production temporarily slows"},{"key":"C","text":"A sales team changes its advertising message"},{"key":"D","text":"A company redesigns its logo before launching a product"}],"answer":"B","note":null,"badge":null},
+      {"id":"L1-Q4","lecture":"L1","qnum":4,"page":1,"question":"Which group consists entirely of storage infrastructure?","options":[{"key":"A","text":"Racks, shelves, and bins"},{"key":"B","text":"Sales forecasts, budgets, and price lists"},{"key":"C","text":"Invoices, purchase orders, and receipts"},{"key":"D","text":"Picking, packing, and shipping"}],"answer":"A","note":null,"badge":null},
+      {"id":"L1-Q5","lecture":"L1","qnum":5,"page":1,"question":"What is the main purpose of inventory management within a warehouse?","options":[{"key":"A","text":"To select the company's product brand names"},{"key":"B","text":"To track and organize goods accurately"},{"key":"C","text":"To design advertising materials for customers"},{"key":"D","text":"To determine employee recruitment policies"}],"answer":"B","note":null,"badge":null},
+      {"id":"L1-Q6","lecture":"L1","qnum":6,"page":1,"question":"A warehouse team compares stock records with the goods available. Which component is most directly involved?","options":[{"key":"A","text":"Sales promotion"},{"key":"B","text":"Inventory management"},{"key":"C","text":"Joint goal setting"},{"key":"D","text":"Product development"}],"answer":"B","note":null,"badge":null},
+      {"id":"L1-Q7","lecture":"L1","qnum":7,"page":1,"question":"Which activity is an example of material handling?","options":[{"key":"A","text":"Deciding the selling price of a product"},{"key":"B","text":"Preparing a marketing campaign"},{"key":"C","text":"Allocating the annual advertising budget"},{"key":"D","text":"Unloading goods and moving them to storage areas"}],"answer":"D","note":null,"badge":null},
+      {"id":"L1-Q8","lecture":"L1","qnum":8,"page":2,"question":"Appropriate material handling equipment helps a warehouse to:","options":[{"key":"A","text":"Replace communication with procurement staff"},{"key":"B","text":"Determine which products customers will prefer"},{"key":"C","text":"Improve movement efficiency and reduce handling-related damage"},{"key":"D","text":"Increase storage costs by holding unnecessary inventory"}],"answer":"C","note":null,"badge":null},
+      {"id":"L1-Q9","lecture":"L1","qnum":9,"page":2,"question":"Which activities form part of order fulfillment?","options":[{"key":"A","text":"Recruiting, training, and promoting"},{"key":"B","text":"Picking, packing, and shipping"},{"key":"C","text":"Budgeting, auditing, and financing"},{"key":"D","text":"Designing, testing, and manufacturing"}],"answer":"B","note":null,"badge":null},
+      {"id":"L1-Q10","lecture":"L1","qnum":10,"page":2,"question":"A worker selects the items listed on a customer's order. Which activity is being performed?","options":[{"key":"A","text":"Budget allocation"},{"key":"B","text":"Procurement"},{"key":"C","text":"Picking"},{"key":"D","text":"Replenishment"}],"answer":"C","note":null,"badge":null},
+      {"id":"L1-Q11","lecture":"L1","qnum":11,"page":2,"question":"A company relocates its warehouse to reduce delivery distances. Which concept does this illustrate?","options":[{"key":"A","text":"Cross-departmental training"},{"key":"B","text":"Location optimization"},{"key":"C","text":"Joint goal setting"},{"key":"D","text":"Inventory obsolescence"}],"answer":"B","note":null,"badge":null},
+      {"id":"L1-Q12","lecture":"L1","qnum":12,"page":2,"question":"What is a key benefit of an optimized warehouse layout?","options":[{"key":"A","text":"Elimination of interdepartmental communication"},{"key":"B","text":"Increased distance between frequently used work areas"},{"key":"C","text":"Improved operational efficiency"},{"key":"D","text":"Reduced need for accurate stock records"}],"answer":"C","note":null,"badge":null},
+      {"id":"L1-Q13","lecture":"L1","qnum":13,"page":2,"question":"How does effective storage management improve operational efficiency?","options":[{"key":"A","text":"It increases the number of unnecessary handling steps"},{"key":"B","text":"It supports faster retrieval and replenishment of goods"},{"key":"C","text":"It places all frequently used items in remote areas"},{"key":"D","text":"It delays stock updates until after customer complaints"}],"answer":"B","note":null,"badge":null},
+      {"id":"L1-Q14","lecture":"L1","qnum":14,"page":2,"question":"Which outcome most directly indicates an improvement in warehouse productivity?","options":[{"key":"A","text":"Orders are fulfilled with fewer delays and errors"},{"key":"B","text":"Stock records are updated less frequently"},{"key":"C","text":"Goods are moved repeatedly without a clear purpose"},{"key":"D","text":"Employees spend longer searching for goods"}],"answer":"A","note":null,"badge":null},
+      {"id":"L1-Q15","lecture":"L1","qnum":15,"page":2,"question":"Which pair of risks is specifically reduced by proper storage management?","options":[{"key":"A","text":"Advertising failure and brand imitation"},{"key":"B","text":"Currency changes and interest-rate increases"},{"key":"C","text":"Employee turnover and recruitment delays"},{"key":"D","text":"Inventory damage and obsolescence"}],"answer":"D","note":null,"badge":null},
+      {"id":"L1-Q16","lecture":"L1","qnum":16,"page":3,"question":"A warehouse reduces the quantity of goods becoming outdated before sale. Which benefit does this illustrate?","options":[{"key":"A","text":"Product promotion"},{"key":"B","text":"Warehouse relocation"},{"key":"C","text":"Cross-departmental training"},{"key":"D","text":"Risk mitigation"}],"answer":"D","note":null,"badge":null},
+      {"id":"L1-Q17","lecture":"L1","qnum":17,"page":3,"question":"How can well-managed storage reduce costs?","options":[{"key":"A","text":"By reducing unnecessary inventory holdings"},{"key":"B","text":"By keeping excess stock regardless of demand"},{"key":"C","text":"By increasing repeated handling of the same items"},{"key":"D","text":"By purchasing every product in the largest possible quantity"}],"answer":"A","note":null,"badge":null},
+      {"id":"L1-Q18","lecture":"L1","qnum":18,"page":3,"question":"Which group of costs can effective storage management help reduce?","options":[{"key":"A","text":"Recruitment, interviews, and employee relocation costs"},{"key":"B","text":"Product design, testing, and patent registration costs"},{"key":"C","text":"Advertising, sponsorship, and market research costs"},{"key":"D","text":"Warehousing, labor, and inventory carrying costs"}],"answer":"D","note":null,"badge":null},
+      {"id":"L1-Q19","lecture":"L1","qnum":19,"page":3,"question":"Which warehouse performance outcome most directly supports customer satisfaction?","options":[{"key":"A","text":"Longer delays in retrieving ordered products"},{"key":"B","text":"Higher quantities of outdated inventory"},{"key":"C","text":"Timely and accurate order fulfillment"},{"key":"D","text":"Less communication about stock availability"}],"answer":"C","note":null,"badge":null},
+      {"id":"L1-Q20","lecture":"L1","qnum":20,"page":3,"question":"Why should storage management communicate closely with procurement and purchasing?","options":[{"key":"A","text":"To establish employee promotion criteria"},{"key":"B","text":"To replace the need for product storage"},{"key":"C","text":"To decide advertising themes and messages"},{"key":"D","text":"To avoid overstocking and shortages"}],"answer":"D","note":null,"badge":null},
+      {"id":"L1-Q21","lecture":"L1","qnum":21,"page":3,"question":"Purchasing staff order more of an item that is already overstocked. Which improvement most directly addresses the problem?","options":[{"key":"A","text":"Sharing accurate inventory information with procurement"},{"key":"B","text":"Moving all goods to a more distant warehouse"},{"key":"C","text":"Increasing advertising without checking stock records"},{"key":"D","text":"Reducing communication between warehouse teams"}],"answer":"A","note":null,"badge":null},
+      {"id":"L1-Q22","lecture":"L1","qnum":22,"page":3,"question":"Why do sales and marketing teams need information about storage capabilities?","options":[{"key":"A","text":"To perform all warehouse loading and unloading tasks"},{"key":"B","text":"To replace the finance department's budget planning"},{"key":"C","text":"To align product offerings and marketing strategies with available inventory"},{"key":"D","text":"To determine the technical design of handling equipment"}],"answer":"C","note":null,"badge":null},
+      {"id":"L1-Q23","lecture":"L1","qnum":23,"page":3,"question":"Before promoting a product, the marketing team checks its availability with the warehouse. What does this demonstrate?","options":[{"key":"A","text":"Coordination between warehouse staff and recruitment teams"},{"key":"B","text":"A reduction in the need for order fulfillment"},{"key":"C","text":"Coordination between sales and marketing and storage management"},{"key":"D","text":"A replacement of inventory management with advertising"}],"answer":"C","note":null,"badge":null},
+      {"id":"L1-Q24","lecture":"L1","qnum":24,"page":4,"question":"Coordination between finance and storage management mainly helps:","options":[{"key":"A","text":"Balance inventory costs and budget allocations"},{"key":"B","text":"Carry out picking and packing activities"},{"key":"C","text":"Design the physical features of new products"},{"key":"D","text":"Select products for advertising campaigns"}],"answer":"A","note":null,"badge":null},
+      {"id":"L1-Q25","lecture":"L1","qnum":25,"page":4,"question":"What is the purpose of regular interdepartmental communication?","options":[{"key":"A","text":"To allow departments to ignore shared operational needs"},{"key":"B","text":"To keep inventory information within one department"},{"key":"C","text":"To replace all technology used for stock tracking"},{"key":"D","text":"To align departments' objectives and requirements"}],"answer":"D","note":null,"badge":null},
+      {"id":"L1-Q26","lecture":"L1","qnum":26,"page":4,"question":"What is a main benefit of cross-departmental training?","options":[{"key":"A","text":"Complete removal of specialized departmental responsibilities"},{"key":"B","text":"Lower visibility of how departments affect each other"},{"key":"C","text":"Better understanding of other departments' needs and processes"},{"key":"D","text":"Less cooperation when handling inventory problems"}],"answer":"C","note":null,"badge":null},
+      {"id":"L1-Q27","lecture":"L1","qnum":27,"page":4,"question":"Warehouse and purchasing employees learn about each other's daily tasks. Which strategy is being used?","options":[{"key":"A","text":"Cross-departmental training"},{"key":"B","text":"Material handling"},{"key":"C","text":"Location optimization"},{"key":"D","text":"Inventory replenishment"}],"answer":"A","note":null,"badge":null},
+      {"id":"L1-Q28","lecture":"L1","qnum":28,"page":4,"question":"What is a key feature of integrated technology solutions?","options":[{"key":"A","text":"Stock updates available only at the end of the year"},{"key":"B","text":"Real-time data sharing among departments"},{"key":"C","text":"Separate records that departments cannot access"},{"key":"D","text":"Manual communication replacing every shared system"}],"answer":"B","note":null,"badge":null},
+      {"id":"L1-Q29","lecture":"L1","qnum":29,"page":4,"question":"Why should departments set common goals and KPIs?","options":[{"key":"A","text":"To encourage teamwork and shared accountability"},{"key":"B","text":"To make each department responsible only for its own data"},{"key":"C","text":"To remove the need to assess operational performance"},{"key":"D","text":"To measure success without considering other departments"}],"answer":"A","note":null,"badge":null},
+      {"id":"L1-Q30","lecture":"L1","qnum":30,"page":4,"question":"Sales, procurement, and warehouse teams use different stock figures, causing order errors. Which action best addresses the issue?","options":[{"key":"A","text":"Let sales promise deliveries without checking availability"},{"key":"B","text":"Give each department a separate system with no data exchange"},{"key":"C","text":"Increase purchasing without reviewing current stock"},{"key":"D","text":"Introduce shared inventory data and regular communication"}],"answer":"D","note":null,"badge":null},
+      {"id":"L2-Q1","lecture":"L2","qnum":1,"page":5,"question":"What is the main role of a centralized warehouse?","options":[{"key":"A","text":"To store goods only at individual retail shops"},{"key":"B","text":"To act as a distribution hub serving a broad geographical area"},{"key":"C","text":"To store only hazardous materials"},{"key":"D","text":"To serve one small consumption point"}],"answer":"B","note":null,"badge":null},
+      {"id":"L2-Q2","lecture":"L2","qnum":2,"page":5,"question":"Which benefit is associated with centralized warehouses?","options":[{"key":"A","text":"Elimination of inventory tracking"},{"key":"B","text":"Removal of all transportation costs"},{"key":"C","text":"Economies of scale in handling and distribution"},{"key":"D","text":"Elimination of material handling"}],"answer":"C","note":null,"badge":null},
+      {"id":"L2-Q3","lecture":"L2","qnum":3,"page":5,"question":"Decentralized storage units are usually located:","options":[{"key":"A","text":"Close to consumption points or specific markets"},{"key":"B","text":"Far from customers and transportation networks"},{"key":"C","text":"Only inside centralized warehouses"},{"key":"D","text":"Only near the headquarters of a company"}],"answer":"A","note":null,"badge":null},
+      {"id":"L2-Q4","lecture":"L2","qnum":4,"page":5,"question":"A company wants faster deliveries of high-demand products to local markets. Which facility is most suitable?","options":[{"key":"A","text":"A remote centralized warehouse"},{"key":"B","text":"A specialized hazardous-materials store"},{"key":"C","text":"A storage facility far from consumption points"},{"key":"D","text":"A decentralized storage unit"}],"answer":"D","note":null,"badge":null},
+      {"id":"L2-Q5","lecture":"L2","qnum":5,"page":5,"question":"Specialized storage units are designed primarily to:","options":[{"key":"A","text":"Store all goods under identical conditions"},{"key":"B","text":"Meet the unique requirements of particular goods"},{"key":"C","text":"Replace inventory databases"},{"key":"D","text":"Reduce the need for safety procedures"}],"answer":"B","note":null,"badge":null},
+      {"id":"L2-Q6","lecture":"L2","qnum":6,"page":5,"question":"Which group of goods is most likely to require specialized storage?","options":[{"key":"A","text":"Standard notebooks and envelopes"},{"key":"B","text":"Ordinary office folders and paper"},{"key":"C","text":"Perishable products and hazardous materials"},{"key":"D","text":"General stationery and writing supplies"}],"answer":"C","note":null,"badge":null},
+      {"id":"L2-Q7","lecture":"L2","qnum":7,"page":5,"question":"What does AS/RS stand for?","options":[{"key":"A","text":"Automated Storage and Retrieval Systems"},{"key":"B","text":"Advanced Supply and Recording Services"},{"key":"C","text":"Automated Shipping and Routing Systems"},{"key":"D","text":"Allocated Storage and Replenishment Services"}],"answer":"A","note":null,"badge":null},
+      {"id":"L2-Q8","lecture":"L2","qnum":8,"page":6,"question":"AS/RS is particularly useful for:","options":[{"key":"A","text":"Removing the need to identify materials"},{"key":"B","text":"Keeping stock records exclusively on paper"},{"key":"C","text":"Replacing all specialized storage conditions"},{"key":"D","text":"Improving space utilization in high-volume environments"}],"answer":"D","note":null,"badge":null},
+      {"id":"L2-Q9","lecture":"L2","qnum":9,"page":6,"question":"Which factor concerns temperature, humidity, and fragility?","options":[{"key":"A","text":"Geographical considerations"},{"key":"B","text":"Product characteristics"},{"key":"C","text":"Budget availability"},{"key":"D","text":"Customer location"}],"answer":"B","note":null,"badge":null},
+      {"id":"L2-Q10","lecture":"L2","qnum":10,"page":6,"question":"When choosing a warehouse, proximity to suppliers and transport hubs mainly helps reduce:","options":[{"key":"A","text":"Product variety and packaging quality"},{"key":"B","text":"Material weight and dimensions"},{"key":"C","text":"Logistics costs and lead times"},{"key":"D","text":"Product fragility and perishability"}],"answer":"C","note":null,"badge":null},
+      {"id":"L2-Q11","lecture":"L2","qnum":11,"page":6,"question":"High-turnover items should generally be stored:","options":[{"key":"A","text":"In easily accessible locations"},{"key":"B","text":"In the most distant storage areas"},{"key":"C","text":"In locations without identification labels"},{"key":"D","text":"In areas reserved for damaged stock"}],"answer":"A","note":null,"badge":null},
+      {"id":"L2-Q12","lecture":"L2","qnum":12,"page":6,"question":"Which pair directly represents cost and space constraints?","options":[{"key":"A","text":"Product shape and weight"},{"key":"B","text":"Customer demand and usage frequency"},{"key":"C","text":"Supplier location and transport distance"},{"key":"D","text":"Available budget and storage capacity"}],"answer":"D","note":null,"badge":null},
+      {"id":"L2-Q13","lecture":"L2","qnum":13,"page":6,"question":"Allocating goods to the appropriate storage type helps:","options":[{"key":"A","text":"Increase unnecessary stock movement"},{"key":"B","text":"Reduce handling time and errors"},{"key":"C","text":"Eliminate the need for stock records"},{"key":"D","text":"Make all products require identical conditions"}],"answer":"B","note":null,"badge":null},
+      {"id":"L2-Q14","lecture":"L2","qnum":14,"page":6,"question":"Enhanced inventory control helps reduce:","options":[{"key":"A","text":"Product identification and labeling"},{"key":"B","text":"Storage capacity and accessibility"},{"key":"C","text":"Stockouts and overstock situations"},{"key":"D","text":"Demand forecasting and replenishment"}],"answer":"C","note":null,"badge":null},
+      {"id":"L2-Q15","lecture":"L2","qnum":15,"page":6,"question":"How do efficient storage practices improve customer service?","options":[{"key":"A","text":"By supporting faster order processing and timely deliveries"},{"key":"B","text":"By increasing the number of handling stages"},{"key":"C","text":"By reducing the accuracy of stock information"},{"key":"D","text":"By placing frequently ordered goods farther away"}],"answer":"A","note":null,"badge":null},
+      {"id":"L2-Q16","lecture":"L2","qnum":16,"page":7,"question":"Which activity is an example of characterizing materials by their attributes?","options":[{"key":"A","text":"Grouping products according to customer addresses"},{"key":"B","text":"Grouping products according to supplier payment dates"},{"key":"C","text":"Grouping products according to transportation costs"},{"key":"D","text":"Grouping products according to size, weight, and fragility"}],"answer":"D","note":null,"badge":null},
+      {"id":"L2-Q17","lecture":"L2","qnum":17,"page":7,"question":"Classification according to usage groups materials based on:","options":[{"key":"A","text":"Their packaging color and brand logo"},{"key":"B","text":"Their usage frequency and demand"},{"key":"C","text":"Their supplier's office location"},{"key":"D","text":"Their purchase invoice format"}],"answer":"B","note":null,"badge":null},
+      {"id":"L2-Q18","lecture":"L2","qnum":18,"page":7,"question":"Frequently requested materials are placed near the picking area. Which principle does this illustrate?","options":[{"key":"A","text":"Pricing and costing markup"},{"key":"B","text":"Classification by shape"},{"key":"C","text":"Classification according to usage"},{"key":"D","text":"Batch identification"}],"answer":"C","note":null,"badge":null},
+      {"id":"L2-Q19","lecture":"L2","qnum":19,"page":7,"question":"What is a main purpose of clear material labeling?","options":[{"key":"A","text":"To support quick recognition and reduce picking errors"},{"key":"B","text":"To increase the number of storage locations"},{"key":"C","text":"To change the physical characteristics of products"},{"key":"D","text":"To replace demand forecasting"}],"answer":"A","note":null,"badge":null},
+      {"id":"L2-Q20","lecture":"L2","qnum":20,"page":7,"question":"Which system provides real-time monitoring of stock levels?","options":[{"key":"A","text":"A supplier payment system"},{"key":"B","text":"An employee attendance system"},{"key":"C","text":"A customer complaint system"},{"key":"D","text":"An inventory tracking system"}],"answer":"D","note":null,"badge":null},
+      {"id":"L2-Q21","lecture":"L2","qnum":21,"page":7,"question":"Accurate inventory tracking supports:","options":[{"key":"A","text":"Product redesign and advertising"},{"key":"B","text":"Demand forecasting and replenishment"},{"key":"C","text":"Employee recruitment and promotion"},{"key":"D","text":"Building maintenance and renovation"}],"answer":"B","note":null,"badge":null},
+      {"id":"L2-Q22","lecture":"L2","qnum":22,"page":7,"question":"A detailed materials database helps managers decide:","options":[{"key":"A","text":"Which employees should receive annual leave"},{"key":"B","text":"Which advertisements should appear online"},{"key":"C","text":"How inventory should be allocated and moved"},{"key":"D","text":"How customer offices should be furnished"}],"answer":"C","note":null,"badge":null},
+      {"id":"L2-Q23","lecture":"L2","qnum":23,"page":7,"question":"According to the lecture, pricing and costing markup involves:","options":[{"key":"A","text":"Placing pricing or costing information on goods or packaging"},{"key":"B","text":"Grouping materials according to fragility"},{"key":"C","text":"Locating warehouses close to customers"},{"key":"D","text":"Recording employee handling times"}],"answer":"A","note":null,"badge":null},
+      {"id":"L2-Q24","lecture":"L2","qnum":24,"page":8,"question":"What is the main purpose of location marking?","options":[{"key":"A","text":"To determine the selling price of goods"},{"key":"B","text":"To record the production date of each batch"},{"key":"C","text":"To classify products by customer demand"},{"key":"D","text":"To identify storage positions and reduce search time"}],"answer":"D","note":null,"badge":null},
+      {"id":"L2-Q25","lecture":"L2","qnum":25,"page":8,"question":"A warehouse labels its aisles and shelves \"A1,\" \"A2,\" and \"B1.\" This is an example of:","options":[{"key":"A","text":"Classification according to usage"},{"key":"B","text":"Location marking and storage designation"},{"key":"C","text":"Pricing and costing markup"},{"key":"D","text":"Categorization according to perishability"}],"answer":"B","note":null,"badge":null},
+      {"id":"L2-Q26","lecture":"L2","qnum":26,"page":8,"question":"Batch or lot marking is especially useful for:","options":[{"key":"A","text":"Determining warehouse rental costs"},{"key":"B","text":"Selecting the geographical location of a warehouse"},{"key":"C","text":"Traceability and quality control"},{"key":"D","text":"Measuring the available floor space"}],"answer":"C","note":null,"badge":null},
+      {"id":"L2-Q27","lecture":"L2","qnum":27,"page":8,"question":"A manufacturer needs to identify goods made during a particular production run. Which method is most useful?","options":[{"key":"A","text":"Batch or lot marking"},{"key":"B","text":"Classification by weight"},{"key":"C","text":"Location marking alone"},{"key":"D","text":"Pricing information alone"}],"answer":"A","note":null,"badge":null},
+      {"id":"L2-Q28","lecture":"L2","qnum":28,"page":8,"question":"Clear identification and categorization improve accuracy in:","options":[{"key":"A","text":"Advertising, recruitment, and payroll"},{"key":"B","text":"Product design, financing, and promotion"},{"key":"C","text":"Building construction, maintenance, and leasing"},{"key":"D","text":"Picking, packing, and shipping"}],"answer":"D","note":null,"badge":null},
+      {"id":"L2-Q29","lecture":"L2","qnum":29,"page":8,"question":"Strategic placement of materials according to their characteristics helps:","options":[{"key":"A","text":"Increase unused storage space"},{"key":"B","text":"Optimize space utilization and minimize wastage"},{"key":"C","text":"Reduce the need for accurate identification"},{"key":"D","text":"Make all materials equally fragile"}],"answer":"B","note":null,"badge":null},
+      {"id":"L2-Q30","lecture":"L2","qnum":30,"page":8,"question":"A warehouse has frequent picking errors, slow searches, and inaccurate stock records. Which combination best addresses these problems?","options":[{"key":"A","text":"Larger packaging, fewer labels, and remote storage"},{"key":"B","text":"More suppliers, higher prices, and fewer stock checks"},{"key":"C","text":"Clear labels, location markings, and inventory tracking"},{"key":"D","text":"More storage areas without updating the database"}],"answer":"C","note":null,"badge":null},
+      {"id":"L3-Q1","lecture":"L3","qnum":1,"page":9,"question":"Which objective best describes inventory planning?","options":[{"key":"A","text":"Minimize the number of purchase orders regardless of stock levels."},{"key":"B","text":"Keep every storage location occupied throughout the year."},{"key":"C","text":"Meet customer demand while controlling the cost of holding stock."},{"key":"D","text":"Maintain the same quantity of every item."}],"answer":"C","note":null,"badge":null},
+      {"id":"L3-Q2","lecture":"L3","qnum":2,"page":9,"question":"A retailer stocks school bags before the start of each school year. Which information best supports its forecast?","options":[{"key":"A","text":"Supplier payment terms and insurance premiums"},{"key":"B","text":"Shelf dimensions and warehouse rent"},{"key":"C","text":"Past back-to-school sales and current enrollment trends"},{"key":"D","text":"The number of bags received in the last delivery alone"}],"answer":"C","note":null,"badge":null},
+      {"id":"L3-Q3","lecture":"L3","qnum":3,"page":9,"question":"A purchase order is placed on March 3 and received on March 10. What is the lead time in elapsed days?","options":[{"key":"A","text":"3 days"},{"key":"B","text":"8 days"},{"key":"C","text":"10 days"},{"key":"D","text":"7 days"}],"answer":"D","note":null,"badge":null},
+      {"id":"L3-Q4","lecture":"L3","qnum":4,"page":9,"question":"A warehouse uses 15 filters per day. If delivery takes four days and demand stays constant, how many filters will it use while waiting?","options":[{"key":"A","text":"15 filters"},{"key":"B","text":"19 filters"},{"key":"C","text":"45 filters"},{"key":"D","text":"60 filters"}],"answer":"D","note":null,"badge":null},
+      {"id":"L3-Q5","lecture":"L3","qnum":5,"page":9,"question":"A company pays an annual premium to insure goods held in its warehouse. How should it classify this expense?","options":[{"key":"A","text":"Order processing cost"},{"key":"B","text":"Carrying cost"},{"key":"C","text":"Inbound transportation cost"},{"key":"D","text":"Sales commission"}],"answer":"B","note":null,"badge":null},
+      {"id":"L3-Q6","lecture":"L3","qnum":6,"page":9,"question":"A retailer holds last year's phone cases until a new design makes them difficult to sell. Which carrying cost does this illustrate?","options":[{"key":"A","text":"Insurance"},{"key":"B","text":"Warehouse rent"},{"key":"C","text":"Obsolescence"},{"key":"D","text":"Equipment maintenance"}],"answer":"C","note":null,"badge":null},
+      {"id":"L3-Q7","lecture":"L3","qnum":7,"page":10,"question":"What is the main basis for grouping inventory in ABC analysis?","options":[{"key":"A","text":"The order in which items arrive"},{"key":"B","text":"Each item's contribution to inventory value"},{"key":"C","text":"The floor area each item occupies"},{"key":"D","text":"Each supplier's delivery frequency"}],"answer":"B","note":null,"badge":null},
+      {"id":"L3-Q8","lecture":"L3","qnum":8,"page":10,"question":"A few precision components account for most of a warehouse's inventory value. Which group should they enter?","options":[{"key":"A","text":"Class B"},{"key":"B","text":"Class A"},{"key":"C","text":"Class C"},{"key":"D","text":"A separate class for slow deliveries"}],"answer":"B","note":null,"badge":null},
+      {"id":"L3-Q9","lecture":"L3","qnum":9,"page":10,"question":"Which description best fits a Class B item in the lecture's ABC framework?","options":[{"key":"A","text":"Moderate value contribution and moderate quantity"},{"key":"B","text":"High value contribution and low quantity"},{"key":"C","text":"Low value contribution and high quantity"},{"key":"D","text":"High value contribution regardless of quantity"}],"answer":"A","note":null,"badge":null},
+      {"id":"L3-Q10","lecture":"L3","qnum":10,"page":10,"question":"A buyer has limited time to review stock records. Which policy best applies ABC analysis?","options":[{"key":"A","text":"Give the most attention to whichever items arrived first."},{"key":"B","text":"Allocate review time equally to every item."},{"key":"C","text":"Rank items by package size and review the largest first."},{"key":"D","text":"Review high-value items closely and simplify checks for lower-value items."}],"answer":"D","note":null,"badge":null},
+      {"id":"L3-Q11","lecture":"L3","qnum":11,"page":10,"question":"Which two costs does economic order quantity (EOQ) balance?","options":[{"key":"A","text":"Insurance costs and depreciation costs"},{"key":"B","text":"Picking costs and packing costs"},{"key":"C","text":"Sales commissions and marketing costs"},{"key":"D","text":"Ordering costs and holding costs"}],"answer":"D","note":null,"badge":null},
+      {"id":"L3-Q12","lecture":"L3","qnum":12,"page":10,"question":"Three order sizes have estimated annual ordering and holding costs, respectively, of 900 and 300 SAR for 50 units, 450 and 500 SAR for 100 units, and 225 and 950 SAR for 200 units. Which option has the lowest combined cost?","options":[{"key":"A","text":"50 units"},{"key":"B","text":"200 units"},{"key":"C","text":"100 units"},{"key":"D","text":"All three have the same combined cost."}],"answer":"C","note":null,"badge":null},
+      {"id":"L3-Q13","lecture":"L3","qnum":13,"page":10,"question":"A supplier usually delivers in five days, but some deliveries take eight. Which measure directly protects against a stockout during the delay?","options":[{"key":"A","text":"Use the most recent delivery first."},{"key":"B","text":"Reduce the demand forecast to match the stock on hand."},{"key":"C","text":"Hold safety stock for the additional demand."},{"key":"D","text":"Move all stock to higher shelves."}],"answer":"C","note":null,"badge":null},
+      {"id":"L3-Q14","lecture":"L3","qnum":14,"page":11,"question":"A promotion normally sells 200 units. The planner adds 30 units specifically for an unexpected surge. How much safety stock has the planner added?","options":[{"key":"A","text":"30 units"},{"key":"B","text":"170 units"},{"key":"C","text":"200 units"},{"key":"D","text":"230 units"}],"answer":"A","note":null,"badge":null},
+      {"id":"L3-Q15","lecture":"L3","qnum":15,"page":11,"question":"Which outcome most directly shows that inventory planning has improved customer service?","options":[{"key":"A","text":"A larger share of customers receives the requested product on time."},{"key":"B","text":"A larger share of storage locations is occupied."},{"key":"C","text":"The warehouse processes more purchase orders."},{"key":"D","text":"The average delivery contains more cartons."}],"answer":"A","note":null,"badge":null},
+      {"id":"L3-Q16","lecture":"L3","qnum":16,"page":11,"question":"Three identical lots arrived on April 2, April 8, and April 12. Under FIFO, which lot should the warehouse issue first?","options":[{"key":"A","text":"April 2"},{"key":"B","text":"April 8"},{"key":"C","text":"April 12"},{"key":"D","text":"One-third of each lot"}],"answer":"A","note":null,"badge":null},
+      {"id":"L3-Q17","lecture":"L3","qnum":17,"page":11,"question":"A bin contains 20 units received Monday and 30 units received Friday. Under LIFO, which stock fills an order for 25 units?","options":[{"key":"A","text":"20 Monday units and 5 Friday units"},{"key":"B","text":"20 Friday units and 5 Monday units"},{"key":"C","text":"15 Friday units and 10 Monday units"},{"key":"D","text":"25 Friday units"}],"answer":"D","note":null,"badge":null},
+      {"id":"L3-Q18","lecture":"L3","qnum":18,"page":11,"question":"Why does FIFO help reduce the risk of obsolete stock?","options":[{"key":"A","text":"It reduces the time suppliers need to deliver."},{"key":"B","text":"It moves older stock out before newer receipts."},{"key":"C","text":"It forecasts changes in customer preferences."},{"key":"D","text":"It reduces the quantity purchased in each order."}],"answer":"B","note":null,"badge":null},
+      {"id":"L3-Q19","lecture":"L3","qnum":19,"page":11,"question":"Which stock is the best candidate for LIFO issuing among these options?","options":[{"key":"A","text":"Fresh berries received daily"},{"key":"B","text":"Durable metal brackets with a long shelf life"},{"key":"C","text":"Chilled yogurt with a short shelf life"},{"key":"D","text":"Freshly cut flowers"}],"answer":"B","note":"تنبيه: هذا السؤال لم يكن مظللاً بالأصفر في الملف الأصلي (صفحة 11)، وتم اعتماد الإجابة العلمية الصحيحة: Durable metal brackets with a long shelf life (B).","badge":"unhighlighted"},
+      {"id":"L3-Q20","lecture":"L3","qnum":20,"page":11,"question":"A factory schedules deliveries of packaging just before each production run. Which approach is it using?","options":[{"key":"A","text":"Safety stock accumulation"},{"key":"B","text":"ABC classification"},{"key":"C","text":"Just-in-time replenishment"},{"key":"D","text":"FIFO stock rotation"}],"answer":"C","note":null,"badge":null},
+      {"id":"L3-Q21","lecture":"L3","qnum":21,"page":12,"question":"Which change is most consistent with successful just-in-time replenishment?","options":[{"key":"A","text":"More safety stock is kept for every production run."},{"key":"B","text":"Orders are issued strictly from the oldest batch."},{"key":"C","text":"Less inventory occupies storage space between production runs."},{"key":"D","text":"All suppliers deliver the same quantity once a year."}],"answer":"C","note":null,"badge":null},
+      {"id":"L3-Q22","lecture":"L3","qnum":22,"page":12,"question":"A factory holds very little stock and receives parts as needed. Which disruption most directly threatens its next production run?","options":[{"key":"A","text":"The supplier changes the color of its invoice."},{"key":"B","text":"A spare storage rack becomes available."},{"key":"C","text":"A scheduled parts delivery arrives after assembly must begin."},{"key":"D","text":"The oldest and newest batches have the same value."}],"answer":"C","note":null,"badge":null},
+      {"id":"L3-Q23","lecture":"L3","qnum":23,"page":12,"question":"A warehouse receives chilled dairy products. Which storage decision best preserves their quality?","options":[{"key":"A","text":"Place them in the nearest available dry-storage bay."},{"key":"B","text":"Place them in a temperature-controlled area suited to the products."},{"key":"C","text":"Assign them to a high-value storage area based on price."},{"key":"D","text":"Keep them at the dispatch door until orders arrive."}],"answer":"B","note":null,"badge":null},
+      {"id":"L3-Q24","lecture":"L3","qnum":24,"page":12,"question":"A warehouse receives a hazardous material for the first time. What should guide the choice of storage location?","options":[{"key":"A","text":"The material's applicable safety protocols and specialized storage requirements"},{"key":"B","text":"The unit's purchase price and ABC category"},{"key":"C","text":"The location with the shortest picking route"},{"key":"D","text":"The receiving date and FIFO sequence"}],"answer":"A","note":null,"badge":null},
+      {"id":"L3-Q25","lecture":"L3","qnum":25,"page":12,"question":"A warehouse must store large, irregularly shaped machine parts. Which change best addresses their handling needs?","options":[{"key":"A","text":"Select handling equipment and storage systems suited to the parts."},{"key":"B","text":"Apply the same small-parts shelving used for fasteners."},{"key":"C","text":"Increase the order frequency for all machine parts."},{"key":"D","text":"Group the parts only by their purchase price."}],"answer":"A","note":null,"badge":null},
+      {"id":"L3-Q26","lecture":"L3","qnum":26,"page":12,"question":"Floor space is scarce, but the warehouse has unused height. Which option increases capacity while preserving access?","options":[{"key":"A","text":"Store incoming pallets permanently in picking aisles."},{"key":"B","text":"Increase order quantities to fill all floor locations."},{"key":"C","text":"Group all products at the receiving dock."},{"key":"D","text":"Install pallet racking with accessible picking aisles."}],"answer":"D","note":null,"badge":null},
+      {"id":"L3-Q27","lecture":"L3","qnum":27,"page":12,"question":"Pickers repeatedly take the wrong item from adjacent bins containing similar cartons. Which change most directly improves fulfillment accuracy?","options":[{"key":"A","text":"Increase safety stock for both items."},{"key":"B","text":"Give each item a clearly identified, accessible picking location."},{"key":"C","text":"Order both items in larger quantities."},{"key":"D","text":"Switch both items from FIFO to LIFO."}],"answer":"B","note":null,"badge":null},
+      {"id":"L3-Q28","lecture":"L3","qnum":28,"page":13,"question":"Which measure most directly tests whether order fulfillment is accurate?","options":[{"key":"A","text":"Percentage of orders shipped with the correct items and quantities"},{"key":"B","text":"Percentage of warehouse floor space occupied"},{"key":"C","text":"Average purchase price per item"},{"key":"D","text":"Number of purchase orders placed per month"}],"answer":"A","note":null,"badge":null},
+      {"id":"L3-Q29","lecture":"L3","qnum":29,"page":13,"question":"A warehouse carries more stock than it needs. After revising its plan, which result best shows that it reduced excess stock while maintaining service?","options":[{"key":"A","text":"Average inventory falls and stockouts increase sharply."},{"key":"B","text":"Average inventory falls and on-time order fulfillment stays steady."},{"key":"C","text":"Average inventory rises and storage costs increase."},{"key":"D","text":"Purchase orders increase and fulfillment is no longer measured."}],"answer":"B","note":null,"badge":null},
+      {"id":"L3-Q30","lecture":"L3","qnum":30,"page":13,"question":"A distributor handles chilled products with similar shelf lives that arrive in successive batches. Which combination preserves quality and moves older receipts first?","options":[{"key":"A","text":"Temperature-controlled storage and LIFO"},{"key":"B","text":"Ambient storage and FIFO"},{"key":"C","text":"Ambient storage and LIFO"},{"key":"D","text":"Temperature-controlled storage and FIFO"}],"answer":"D","note":"تم التعديل: الإجابة الصحيحة هي Temperature-controlled storage and FIFO (D في الترتيب الأصلي)، بدلاً من A التي كانت مظللة بالخطأ في الملف الأصلي (صفحة 13).","badge":"modified"},
+      {"id":"L4-Q1","lecture":"L4","qnum":1,"page":14,"question":"A product line's inventory turnover rises from four to six times per year. What does this change indicate?","options":[{"key":"A","text":"Each customer order takes fewer days to deliver."},{"key":"B","text":"The average inventory moves through the warehouse more frequently."},{"key":"C","text":"A larger percentage of shelf space is occupied."},{"key":"D","text":"Staff pick a larger percentage of orders correctly."}],"answer":"B","note":null,"badge":null},
+      {"id":"L4-Q2","lecture":"L4","qnum":2,"page":14,"question":"A warehouse has 1,200 usable pallet positions, of which 900 are occupied. What is its storage utilization rate?","options":[{"key":"A","text":"25%"},{"key":"B","text":"90%"},{"key":"C","text":"75%"},{"key":"D","text":"133%"}],"answer":"C","note":null,"badge":null},
+      {"id":"L4-Q3","lecture":"L4","qnum":3,"page":14,"question":"A supervisor checks 500 order lines and finds that 15 were picked incorrectly. What percentage were picked correctly?","options":[{"key":"A","text":"3%"},{"key":"B","text":"85%"},{"key":"C","text":"97%"},{"key":"D","text":"99.7%"}],"answer":"C","note":null,"badge":null},
+      {"id":"L4-Q4","lecture":"L4","qnum":4,"page":14,"question":"Of 250 customer orders, 225 were filled completely on the first attempt. What was the order fill rate?","options":[{"key":"A","text":"10%"},{"key":"B","text":"90%"},{"key":"C","text":"88%"},{"key":"D","text":"95%"}],"answer":"B","note":null,"badge":null},
+      {"id":"L4-Q5","lecture":"L4","qnum":5,"page":14,"question":"Which event should count toward the backorder rate?","options":[{"key":"A","text":"An order waits for replenishment because the requested item is unavailable."},{"key":"B","text":"A complete order waits for a carrier despite all items being available."},{"key":"C","text":"A picker selects the wrong size from a fully stocked shelf."},{"key":"D","text":"A customer requests delivery next week when placing an order."}],"answer":"A","note":null,"badge":null},
+      {"id":"L4-Q6","lecture":"L4","qnum":6,"page":15,"question":"A warehouse pays 12,000 SAR for storage, 3,000 SAR for inventory insurance, and 2,000 SAR for outbound deliveries. Which total represents carrying costs among these expenses?","options":[{"key":"A","text":"17,000 SAR"},{"key":"B","text":"15,000 SAR"},{"key":"C","text":"12,000 SAR"},{"key":"D","text":"5,000 SAR"}],"answer":"B","note":null,"badge":null},
+      {"id":"L4-Q7","lecture":"L4","qnum":7,"page":15,"question":"A manager records how often a spare part is unavailable and how long each shortage lasts. Which KPI is the manager tracking?","options":[{"key":"A","text":"Inventory turnover rate"},{"key":"B","text":"Order picking accuracy"},{"key":"C","text":"Stockout rate"},{"key":"D","text":"Storage utilization rate"}],"answer":"C","note":null,"badge":null},
+      {"id":"L4-Q8","lecture":"L4","qnum":8,"page":15,"question":"Receiving begins at 08:15. Goods are unloaded by 08:45 and placed in their assigned bins by 09:20. What is the receiving and put-away time?","options":[{"key":"A","text":"65 minutes"},{"key":"B","text":"30 minutes"},{"key":"C","text":"35 minutes"},{"key":"D","text":"105 minutes"}],"answer":"A","note":null,"badge":null},
+      {"id":"L4-Q9","lecture":"L4","qnum":9,"page":15,"question":"A customer places an order at 10:00 on Monday. Picking finishes at 14:00 that day, and fulfillment is complete at 10:00 on Wednesday. What is the order cycle time?","options":[{"key":"A","text":"4 hours"},{"key":"B","text":"24 hours"},{"key":"C","text":"44 hours"},{"key":"D","text":"48 hours"}],"answer":"D","note":null,"badge":null},
+      {"id":"L4-Q10","lecture":"L4","qnum":10,"page":15,"question":"After stock levels are reduced, carrying costs fall but the backorder rate rises. Which conclusion do these KPIs support?","options":[{"key":"A","text":"Order fulfillment is faster because the warehouse holds less stock."},{"key":"B","text":"Holding stock costs less, but more orders must wait for inventory."},{"key":"C","text":"Picking accuracy has improved because fewer items are stored."},{"key":"D","text":"The warehouse now uses a larger share of its storage capacity."}],"answer":"B","note":null,"badge":null},
+      {"id":"L4-Q11","lecture":"L4","qnum":11,"page":16,"question":"A supervisor plots weekly put-away times and finds they have exceeded the warehouse target for four weeks. Which evaluation technique is this?","options":[{"key":"A","text":"External benchmarking"},{"key":"B","text":"Employee interviewing"},{"key":"C","text":"A safety compliance audit"},{"key":"D","text":"KPI analysis"}],"answer":"D","note":null,"badge":null},
+      {"id":"L4-Q12","lecture":"L4","qnum":12,"page":16,"question":"A warehouse compares its picking accuracy with an industry best-practice figure measured on the same basis. Which technique is it using?","options":[{"key":"A","text":"Demand forecasting"},{"key":"B","text":"Workflow redesign"},{"key":"C","text":"Replenishment planning"},{"key":"D","text":"Benchmarking"}],"answer":"D","note":null,"badge":null},
+      {"id":"L4-Q13","lecture":"L4","qnum":13,"page":16,"question":"What evidence would be most useful in an operational audit of receiving procedures?","options":[{"key":"A","text":"A competitor's annual inventory turnover figure"},{"key":"B","text":"A forecast of next quarter's customer orders"},{"key":"C","text":"The purchase price of the latest scanning equipment"},{"key":"D","text":"Observations of receiving staff compared with the documented procedure"}],"answer":"D","note":null,"badge":null},
+      {"id":"L4-Q14","lecture":"L4","qnum":14,"page":16,"question":"A dashboard shows recurring delays at shift changes but gives no reason. What should the supervisor do to identify the cause?","options":[{"key":"A","text":"Ask employees on both shifts to describe the handoff and where they wait."},{"key":"B","text":"Add more storage capacity near the dispatch area."},{"key":"C","text":"Raise reorder points for the most frequently shipped items."},{"key":"D","text":"Use a competitor's average cycle time as the new target."}],"answer":"A","note":null,"badge":null},
+      {"id":"L4-Q15","lecture":"L4","qnum":15,"page":16,"question":"Picking errors increased after a new warehouse management system was introduced. Staff say they are unsure how to confirm picks. Which action addresses the reported cause?","options":[{"key":"A","text":"Increase the quantity held for frequently picked items."},{"key":"B","text":"Move reserve inventory to higher racks."},{"key":"C","text":"Review the supplier's delivery schedule."},{"key":"D","text":"Give staff hands-on practice confirming picks in the new system."}],"answer":"D","note":null,"badge":null},
+      {"id":"L4-Q16","lecture":"L4","qnum":16,"page":17,"question":"Pickers must cross the warehouse several times because frequently ordered items sit far apart. Which change most directly reduces this travel?","options":[{"key":"A","text":"Increase the reorder quantities for these items."},{"key":"B","text":"Review the insurance cost per unit stored."},{"key":"C","text":"Reorganize the layout using observed picking routes."},{"key":"D","text":"Measure picking accuracy at the end of each shift."}],"answer":"C","note":null,"badge":null},
+      {"id":"L4-Q17","lecture":"L4","qnum":17,"page":17,"question":"Employees sometimes pick a similar-looking carton from the correct shelf. Which change would help detect the mistake before shipment?","options":[{"key":"A","text":"Increase the frequency of supplier deliveries."},{"key":"B","text":"Compare the warehouse's carrying costs with an industry average."},{"key":"C","text":"Scan the carton barcode and match it to the order line."},{"key":"D","text":"Record the time taken to put incoming cartons away."}],"answer":"C","note":null,"badge":null},
+      {"id":"L4-Q18","lecture":"L4","qnum":18,"page":17,"question":"One product repeatedly runs out while another accumulates excess stock. Which action best addresses both problems?","options":[{"key":"A","text":"Update demand forecasts and adjust each product's reorder point."},{"key":"B","text":"Increase reorder points by the same amount for both products."},{"key":"C","text":"Reduce reorder quantities for both products."},{"key":"D","text":"Add pallet positions for both products without changing order policies."}],"answer":"A","note":null,"badge":null},
+      {"id":"L4-Q19","lecture":"L4","qnum":19,"page":17,"question":"Floor space is fully allocated, but usable height remains above the racks. Which improvement directly increases storage capacity within the existing building?","options":[{"key":"A","text":"Add barcode checks at dispatch."},{"key":"B","text":"Reconfigure the racking to use the available height."},{"key":"C","text":"Shorten the interval between inventory reports."},{"key":"D","text":"Benchmark the warehouse's fill rate."}],"answer":"B","note":null,"badge":null},
+      {"id":"L4-Q20","lecture":"L4","qnum":20,"page":17,"question":"Which practice best demonstrates a culture of continuous improvement?","options":[{"key":"A","text":"Teams test staff suggestions, review the resulting KPIs, and refine the process."},{"key":"B","text":"Managers publish an annual KPI table without reviewing changes."},{"key":"C","text":"Staff retain the original workflow after each performance review."},{"key":"D","text":"Supervisors collect suggestions but close them without testing or feedback."}],"answer":"A","note":null,"badge":null},
+      {"id":"L5-Q1","lecture":"L5","qnum":1,"page":18,"question":"A warehouse has unused height above its racks and cannot expand its building. Which investment would increase storage capacity?","options":[{"key":"A","text":"RFID readers at receiving"},{"key":"B","text":"A wider dispatch lane"},{"key":"C","text":"Demand forecasting software"},{"key":"D","text":"Multi-tier racking"}],"answer":"D","note":null,"badge":null},
+      {"id":"L5-Q2","lecture":"L5","qnum":2,"page":18,"question":"Before summer, staff move frequently ordered fans closer to the packing area. Which technique are they using?","options":[{"key":"A","text":"Dynamic slotting"},{"key":"B","text":"Cross-docking"},{"key":"C","text":"Predictive maintenance"},{"key":"D","text":"Just-in-time replenishment"}],"answer":"A","note":null,"badge":null},
+      {"id":"L5-Q3","lecture":"L5","qnum":3,"page":18,"question":"Which measure would best show whether a new slotting plan has made picking more efficient?","options":[{"key":"A","text":"Average distance traveled per order picked"},{"key":"B","text":"Number of suppliers per product"},{"key":"C","text":"Average time between supplier deliveries"},{"key":"D","text":"Total floor area leased"}],"answer":"A","note":null,"badge":null},
+      {"id":"L5-Q4","lecture":"L5","qnum":4,"page":18,"question":"A pallet arrives already allocated to a store. Workers transfer it from receiving to the outbound truck without putting it on a rack. What is this process called?","options":[{"key":"A","text":"Automated retrieval"},{"key":"B","text":"Dynamic slotting"},{"key":"C","text":"Inventory auditing"},{"key":"D","text":"Cross-docking"}],"answer":"D","note":null,"badge":null},
+      {"id":"L5-Q5","lecture":"L5","qnum":5,"page":18,"question":"Which shipment is the strongest candidate for cross-docking?","options":[{"key":"A","text":"Cartons assigned to a confirmed outbound load leaving this afternoon"},{"key":"B","text":"Spare parts held for unexpected breakdowns"},{"key":"C","text":"Seasonal stock awaiting orders next month"},{"key":"D","text":"Returned goods awaiting inspection and repair"}],"answer":"A","note":null,"badge":null},
+      {"id":"L5-Q6","lecture":"L5","qnum":6,"page":18,"question":"A buyer wants to estimate next month's inventory needs using sales patterns and seasonal changes. Which tool best fits this task?","options":[{"key":"A","text":"A robotic picking arm"},{"key":"B","text":"An automated guided vehicle"},{"key":"C","text":"A predictive demand model"},{"key":"D","text":"A barcode label printer"}],"answer":"C","note":null,"badge":null},
+      {"id":"L5-Q7","lecture":"L5","qnum":7,"page":19,"question":"Which delivery schedule follows just-in-time inventory principles?","options":[{"key":"A","text":"Receive a full quarter's supply on the first day."},{"key":"B","text":"Receive components shortly before their scheduled use."},{"key":"C","text":"Replenish once a year to secure a larger discount."},{"key":"D","text":"Fill every available rack whenever a truck arrives."}],"answer":"B","note":null,"badge":null},
+      {"id":"L5-Q8","lecture":"L5","qnum":8,"page":19,"question":"Which cost does a manufacturer most directly reduce by holding fewer components between delivery and use?","options":[{"key":"A","text":"Inventory holding cost"},{"key":"B","text":"Equipment repair cost"},{"key":"C","text":"Product design cost"},{"key":"D","text":"Outbound freight cost"}],"answer":"A","note":null,"badge":null},
+      {"id":"L5-Q9","lecture":"L5","qnum":9,"page":19,"question":"A machine places totes in assigned rack positions and retrieves them when orders arrive. Which system is performing these tasks?","options":[{"key":"A","text":"Warehouse management system (WMS) alone"},{"key":"B","text":"Automated storage and retrieval system (AS/RS)"},{"key":"C","text":"Demand forecasting model"},{"key":"D","text":"Radio-frequency identification (RFID) tag"}],"answer":"B","note":null,"badge":null},
+      {"id":"L5-Q10","lecture":"L5","qnum":10,"page":19,"question":"A supervisor needs one software system to track stock, process orders, and coordinate warehouse tasks. Which system fits these requirements?","options":[{"key":"A","text":"Automated guided vehicle"},{"key":"B","text":"Virtual reality simulator"},{"key":"C","text":"Warehouse management system"},{"key":"D","text":"Automated storage rack"}],"answer":"C","note":null,"badge":null},
+      {"id":"L5-Q11","lecture":"L5","qnum":11,"page":19,"question":"Receiving staff frequently mistype product codes. Which change most directly addresses this error?","options":[{"key":"A","text":"Add a mezzanine above receiving."},{"key":"B","text":"Increase the number of outbound docks."},{"key":"C","text":"Capture item identifiers using barcodes or RFID tags."},{"key":"D","text":"Move fast-selling items closer to dispatch."}],"answer":"C","note":null,"badge":null},
+      {"id":"L5-Q12","lecture":"L5","qnum":12,"page":19,"question":"A model analyzes vibration readings and warns that a conveyor motor may soon fail. What is the model supporting?","options":[{"key":"A","text":"Demand forecasting"},{"key":"B","text":"Dynamic slotting"},{"key":"C","text":"Order picking"},{"key":"D","text":"Predictive maintenance"}],"answer":"D","note":null,"badge":null},
+      {"id":"L5-Q13","lecture":"L5","qnum":13,"page":19,"question":"A warehouse needs to move loaded carts repeatedly between receiving and reserve storage. Which technology best fits the task?","options":[{"key":"A","text":"Virtual reality headsets"},{"key":"B","text":"Fixed barcode printers"},{"key":"C","text":"Demand forecasting software"},{"key":"D","text":"Automated guided vehicles (AGVs)"}],"answer":"D","note":null,"badge":null},
+      {"id":"L5-Q14","lecture":"L5","qnum":14,"page":20,"question":"Which task is the best match for an autonomous drone equipped to read rack labels?","options":[{"key":"A","text":"Assigning purchase quantities to suppliers"},{"key":"B","text":"Auditing inventory in high storage locations"},{"key":"C","text":"Forecasting seasonal demand"},{"key":"D","text":"Choosing reusable packaging materials"}],"answer":"B","note":null,"badge":null},
+      {"id":"L5-Q15","lecture":"L5","qnum":15,"page":20,"question":"A fulfillment center wants to automate the act of selecting individual products and placing them in order totes. Which investment targets that step?","options":[{"key":"A","text":"An IoT temperature sensor"},{"key":"B","text":"An energy-efficient lighting system"},{"key":"C","text":"A predictive maintenance model"},{"key":"D","text":"A robotic picking system"}],"answer":"D","note":null,"badge":null},
+      {"id":"L5-Q16","lecture":"L5","qnum":16,"page":20,"question":"Which pair of changes directly reduces the environmental impact of storage operations?","options":[{"key":"A","text":"Energy-efficient lighting and reusable packaging"},{"key":"B","text":"Taller racks and larger purchase orders"},{"key":"C","text":"Faster conveyors and additional dispatch lanes"},{"key":"D","text":"More frequent deliveries and additional picking aisles"}],"answer":"A","note":null,"badge":null},
+      {"id":"L5-Q17","lecture":"L5","qnum":17,"page":20,"question":"A sensor on a pallet sends its temperature and location to a monitoring system throughout the day. Which technology enables this ongoing exchange?","options":[{"key":"A","text":"Virtual reality (VR)"},{"key":"B","text":"Internet of Things (IoT)"},{"key":"C","text":"Dynamic slotting"},{"key":"D","text":"Just-in-time inventory"}],"answer":"B","note":null,"badge":null},
+      {"id":"L5-Q18","lecture":"L5","qnum":18,"page":20,"question":"A picker sees a directional arrow and the quantity to collect overlaid on the actual shelf through smart glasses. Which technology provides this guidance?","options":[{"key":"A","text":"Virtual reality (VR)"},{"key":"B","text":"Augmented reality (AR)"},{"key":"C","text":"Automated storage and retrieval"},{"key":"D","text":"Predictive analytics"}],"answer":"B","note":null,"badge":null},
+      {"id":"L5-Q19","lecture":"L5","qnum":19,"page":20,"question":"New employees practice a picking route in a simulated warehouse before entering the real facility. Which training tool are they using?","options":[{"key":"A","text":"Augmented reality overlays on physical shelves"},{"key":"B","text":"Radio-frequency identification"},{"key":"C","text":"Virtual reality"},{"key":"D","text":"An automated guided vehicle"}],"answer":"C","note":null,"badge":null},
+      {"id":"L5-Q20","lecture":"L5","qnum":20,"page":20,"question":"A distributor faces two problems. It orders too few units before seasonal peaks, and pickers walk too far to reach popular items. Which pair of techniques addresses the problems in that order?","options":[{"key":"A","text":"Dynamic slotting and demand forecasting"},{"key":"B","text":"Cross-docking and predictive maintenance"},{"key":"C","text":"Demand forecasting and dynamic slotting"},{"key":"D","text":"Vertical racking and virtual reality training"}],"answer":"C","note":null,"badge":null}
+    ];
+
+    const STORAGE_KEY = 'wh_mcq_quiz_v2_state';
+    const PREFS_KEY = 'wh_mcq_quiz_v2_prefs';
+    const DISPLAY_KEYS = ['A', 'B', 'C', 'D'];
+
+    // State
+    let prefs = { theme: 'light', sound: true };
+    let selectedLectures = new Set(LECTURES.map(l => l.code));
+    let selectedMode = 'practice';
+    let session = null;
+    let timerInterval = null;
+    let audioCtx = null;
+
+    // Helpers
+    const $ = id => document.getElementById(id);
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function playTone(isCorrect) {
+      if (!prefs.sound) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (isCorrect) {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(175, now + 0.16);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        }
+      } catch (e) {}
+    }
+
+    // Custom Modal helpers (never uses window.confirm / alert)
+    let modalCallback = null;
+    function showConfirmModal(msg, onConfirm) {
+      $('confirmModalMsg').textContent = msg;
+      modalCallback = onConfirm;
+      $('confirmModal').classList.remove('hidden');
+    }
+    function hideConfirmModal() {
+      $('confirmModal').classList.add('hidden');
+      modalCallback = null;
+    }
+    $('btnModalConfirm').addEventListener('click', () => {
+      const cb = modalCallback;
+      hideConfirmModal();
+      if (cb) cb();
+    });
+    $('btnModalCancel').addEventListener('click', hideConfirmModal);
+    $('confirmModal').addEventListener('click', e => {
+      if (e.target === $('confirmModal')) hideConfirmModal();
+    });
+
+    // Theme & Sound
+    function loadPrefs() {
+      const raw = safeGet(PREFS_KEY);
+      if (raw) {
+        try {
+          const p = JSON.parse(raw);
+          if (p.theme) prefs.theme = p.theme;
+          if (typeof p.sound === 'boolean') prefs.sound = p.sound;
+        } catch (e) {}
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        prefs.theme = 'dark';
+      }
+      applyPrefs();
+    }
+
+    function applyPrefs() {
+      document.documentElement.setAttribute('data-theme', prefs.theme);
+      $('btnTheme').textContent = prefs.theme === 'dark' ? '☀️' : '🌙';
+      $('btnSound').textContent = prefs.sound ? '🔊' : '🔇';
+    }
+
+    $('btnTheme').addEventListener('click', () => {
+      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+      safeSet(PREFS_KEY, JSON.stringify(prefs));
+      applyPrefs();
+    });
+
+    $('btnSound').addEventListener('click', () => {
+      prefs.sound = !prefs.sound;
+      safeSet(PREFS_KEY, JSON.stringify(prefs));
+      applyPrefs();
+    });
+
+    // View Switching
+    function showView(name) {
+      ['viewHome', 'viewQuiz', 'viewResults', 'viewKey'].forEach(v => {
+        $(v).classList.toggle('hidden', v !== name);
+      });
+      if (name !== 'viewQuiz') stopTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Home UI
+    function renderLectureGrid() {
+      const grid = $('lectureGrid');
+      grid.innerHTML = '';
+      LECTURES.forEach(lec => {
+        const count = ALL_QUESTIONS.filter(q => q.lecture === lec.code).length;
+        const selected = selectedLectures.has(lec.code);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lec-item' + (selected ? ' selected' : '');
+        btn.innerHTML = `
+          <div class="lec-check">${selected ? '✓' : ''}</div>
+          <div class="lec-meta">
+            <div class="lec-head">
+              <span class="lec-code">${esc(lec.code)}</span>
+              <span class="lec-count">${count} سؤالاً</span>
+            </div>
+            <div class="lec-title">${esc(lec.title)}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          if (selectedLectures.has(lec.code)) {
+            selectedLectures.delete(lec.code);
+          } else {
+            selectedLectures.add(lec.code);
+          }
+          renderLectureGrid();
+          updateStartButton();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function getFilteredCount() {
+      const total = ALL_QUESTIONS.filter(q => selectedLectures.has(q.lecture)).length;
+      if (selectedMode === 'key') return total;
+      const limitVal = $('selCount').value;
+      if (limitVal === 'all') return total;
+      return Math.min(total, parseInt(limitVal, 10));
+    }
+
+    function updateStartButton() {
+      const cnt = getFilteredCount();
+      const btn = $('btnStart');
+      $('quizSettingsRow').classList.toggle('hidden', selectedMode === 'key');
+      if (cnt === 0) {
+        btn.disabled = true;
+        btn.textContent = 'اختر محاضرة واحدة على الأقل';
+      } else {
+        btn.disabled = false;
+        if (selectedMode === 'key') {
+          btn.textContent = `عرض مفتاح الإجابات (${cnt} سؤالاً)`;
+        } else if (selectedMode === 'exam') {
+          btn.textContent = `ابدأ الاختبار التجريبي (${cnt} سؤالاً)`;
+        } else {
+          btn.textContent = `ابدأ التدريب الفوري (${cnt} سؤالاً)`;
+        }
+      }
+    }
+
+    $('btnSelectAll').addEventListener('click', () => {
+      selectedLectures = new Set(LECTURES.map(l => l.code));
+      renderLectureGrid();
+      updateStartButton();
+    });
+
+    $('btnSelectNone').addEventListener('click', () => {
+      selectedLectures.clear();
+      renderLectureGrid();
+      updateStartButton();
+    });
+
+    document.querySelectorAll('.mode-card').forEach(card => {
+      card.addEventListener('click', () => {
+        selectedMode = card.dataset.mode;
+        document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c === card));
+        updateStartButton();
+      });
+    });
+
+    $('selCount').addEventListener('change', updateStartButton);
+
+    // Resume saved session check
+    function checkSavedSession() {
+      const raw = safeGet(STORAGE_KEY);
+      if (!raw) { $('resumeBanner').classList.add('hidden'); return; }
+      try {
+        const s = JSON.parse(raw);
+        if (!s || !Array.isArray(s.items) || !s.items.length || s.finished) {
+          $('resumeBanner').classList.add('hidden');
+          return;
+        }
+        const answered = Object.keys(s.answers || {}).length;
+        const modeLabel = s.mode === 'exam' ? 'اختبار تجريبي' : 'تدريب فوري';
+        $('resumeText').textContent = `${modeLabel} • أجبت عن ${answered} من ${s.items.length} سؤالاً • الوقت ${formatTime(s.elapsed || 0)}`;
+        $('resumeBanner').classList.remove('hidden');
+      } catch (e) {
+        $('resumeBanner').classList.add('hidden');
+      }
+    }
+
+    $('btnResume').addEventListener('click', () => {
+      const raw = safeGet(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        session = JSON.parse(raw);
+        showView('viewQuiz');
+        startTimer();
+        renderCurrentQuestion();
+      } catch (e) {}
+    });
+
+    $('btnDiscard').addEventListener('click', () => {
+      safeRemove(STORAGE_KEY);
+      $('resumeBanner').classList.add('hidden');
+    });
+
+    function saveSession() {
+      if (!session) return;
+      safeSet(STORAGE_KEY, JSON.stringify(session));
+    }
+
+    // Build session items
+    function buildSession(questionIds, mode, shuffleQ, shuffleO) {
+      let pool = ALL_QUESTIONS.filter(q => questionIds.includes(q.id));
+      if (shuffleQ) pool = shuffle(pool);
+      const items = pool.map(q => {
+        const opts = shuffleO ? shuffle(q.options) : q.options.slice();
+        const correctDispIdx = opts.findIndex(o => o.key === q.answer);
+        return {
+          id: q.id,
+          optionKeys: opts.map(o => o.key),
+          correctKey: q.answer,
+          correctDispKey: DISPLAY_KEYS[correctDispIdx],
+          shuffledOpts: shuffleO
+        };
+      });
+      return {
+        mode,
+        shuffleQ,
+        shuffleO,
+        items,
+        index: 0,
+        answers: {},
+        flags: {},
+        elapsed: 0,
+        finished: false
+      };
+    }
+
+    function getQById(id) {
+      return ALL_QUESTIONS.find(q => q.id === id);
+    }
+
+    // Start
+    $('btnStart').addEventListener('click', () => {
+      const pool = ALL_QUESTIONS.filter(q => selectedLectures.has(q.lecture));
+      if (!pool.length) return;
+
+      if (selectedMode === 'key') {
+        openAnswerKey();
+        return;
+      }
+
+      const shuffleQ = $('chkShuffleQ').checked;
+      const shuffleO = $('chkShuffleO').checked;
+      const limitVal = $('selCount').value;
+      let ids = pool.map(q => q.id);
+      if (limitVal !== 'all') {
+        const lim = parseInt(limitVal, 10);
+        if (lim < ids.length) {
+          ids = shuffle(ids).slice(0, lim);
+        }
+      }
+      session = buildSession(ids, selectedMode, shuffleQ, shuffleO);
+      saveSession();
+      $('qMapWrap').classList.add('hidden');
+      showView('viewQuiz');
+      startTimer();
+      renderCurrentQuestion();
+    });
+
+    // Timer
+    function startTimer() {
+      stopTimer();
+      $('hudTimer').textContent = formatTime(session.elapsed || 0);
+      timerInterval = setInterval(() => {
+        if (!session || session.finished) return;
+        session.elapsed = (session.elapsed || 0) + 1;
+        $('hudTimer').textContent = formatTime(session.elapsed);
+        if (session.elapsed % 10 === 0) saveSession();
+      }, 1000);
+    }
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    // Render Question
+    function renderCurrentQuestion() {
+      const item = session.items[session.index];
+      const q = getQById(item.id);
+      const total = session.items.length;
+      const chosenOrigKey = session.answers[item.id];
+      const isPractice = session.mode === 'practice';
+      const isAnswered = chosenOrigKey !== undefined;
+
+      // Update HUD
+      $('hudCounter').textContent = `${session.index + 1} / ${total}`;
+      const answeredCount = Object.keys(session.answers).length;
+      const pct = Math.round((answeredCount / total) * 100);
+      $('progressBar').style.width = pct + '%';
+
+      let okCount = 0, badCount = 0;
+      session.items.forEach(it => {
+        const a = session.answers[it.id];
+        if (a !== undefined) {
+          if (a === it.correctKey) okCount++;
+          else badCount++;
+        }
+      });
+
+      if (isPractice) {
+        $('hudOk').classList.remove('hidden');
+        $('hudBad').classList.remove('hidden');
+        $('hudOk').textContent = `✓ ${okCount}`;
+        $('hudBad').textContent = `✗ ${badCount}`;
+      } else {
+        $('hudOk').classList.add('hidden');
+        $('hudBad').classList.add('hidden');
+      }
+
+      // Tags & Flag
+      $('qTag').textContent = `${q.lecture} • Q${q.qnum}`;
+      $('qPageTag').textContent = `صفحة ${q.page}`;
+      const flagged = !!session.flags[item.id];
+      $('btnFlag').classList.toggle('flagged', flagged);
+      $('btnFlag').textContent = flagged ? '★ مُحدّد للمراجعة' : '☆ تحديد للمراجعة';
+
+      // Question text
+      $('qText').textContent = q.question;
+
+      // Options
+      const optList = $('optionsList');
+      optList.innerHTML = '';
+      item.optionKeys.forEach((origKey, i) => {
+        const optObj = q.options.find(o => o.key === origKey);
+        const dispLetter = DISPLAY_KEYS[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+
+        let statusSymbol = '';
+        if (isPractice && isAnswered) {
+          btn.disabled = true;
+          if (origKey === item.correctKey) {
+            btn.classList.add('correct');
+            statusSymbol = '✓';
+          } else if (origKey === chosenOrigKey) {
+            btn.classList.add('wrong');
+            statusSymbol = '✗';
+          } else {
+            btn.classList.add('dimmed');
+          }
+        } else if (!isPractice && origKey === chosenOrigKey) {
+          btn.classList.add('selected-exam');
+        }
+
+        btn.innerHTML = `
+          <span class="opt-key">${dispLetter}</span>
+          <span class="opt-text">${esc(optObj.text)}</span>
+          <span class="opt-status">${statusSymbol}</span>
+        `;
+
+        btn.addEventListener('click', () => handleSelectOption(origKey));
+        optList.appendChild(btn);
+      });
+
+      // Feedback & Notes
+      const fb = $('feedbackArea');
+      const noteEl = $('noteArea');
+      fb.innerHTML = '';
+      noteEl.innerHTML = '';
+
+      if (isPractice && isAnswered) {
+        const isCorrect = chosenOrigKey === item.correctKey;
+        const correctOpt = q.options.find(o => o.key === item.correctKey);
+        fb.innerHTML = `
+          <div class="feedback-box ${isCorrect ? 'ok' : 'bad'}">
+            <div>${isCorrect ? '✅ إجابة صحيحة! أحسنت.' : '❌ إجابة خاطئة'}</div>
+            ${!isCorrect ? `<div class="feedback-sub">الإجابة الصحيحة هي: <strong dir="ltr">${esc(item.correctDispKey)}. ${esc(correctOpt.text)}</strong></div>` : ''}
+          </div>
+        `;
+        if (q.note) {
+          noteEl.innerHTML = `<div class="q-note">ℹ️ ${esc(q.note)}</div>`;
+        }
+      }
+
+      // Nav buttons
+      $('btnPrev').disabled = session.index === 0;
+      const isLast = session.index === total - 1;
+      $('btnNext').textContent = isLast ? 'إنهاء وعرض النتيجة 🏁' : 'التالي ←';
+      $('btnFinishEarly').classList.toggle('hidden', isLast || answeredCount === 0);
+
+      // Map update if visible
+      if (!$('qMapWrap').classList.contains('hidden')) renderQMap();
+    }
+
+    function handleSelectOption(origKey) {
+      if (!session) return;
+      const item = session.items[session.index];
+      if (session.mode === 'practice' && session.answers[item.id] !== undefined) return;
+      session.answers[item.id] = origKey;
+      if (session.mode === 'practice') {
+        playTone(origKey === item.correctKey);
+      }
+      saveSession();
+      renderCurrentQuestion();
+    }
+
+    $('btnFlag').addEventListener('click', () => {
+      if (!session) return;
+      const id = session.items[session.index].id;
+      if (session.flags[id]) delete session.flags[id];
+      else session.flags[id] = true;
+      saveSession();
+      renderCurrentQuestion();
+    });
+
+    $('btnPrev').addEventListener('click', () => {
+      if (!session || session.index === 0) return;
+      session.index--;
+      saveSession();
+      renderCurrentQuestion();
+    });
+
+    $('btnNext').addEventListener('click', () => {
+      if (!session) return;
+      if (session.index < session.items.length - 1) {
+        session.index++;
+        saveSession();
+        renderCurrentQuestion();
+      } else {
+        confirmFinish();
+      }
+    });
+
+    $('btnFinishEarly').addEventListener('click', confirmFinish);
+
+    function confirmFinish() {
+      const total = session.items.length;
+      const answered = Object.keys(session.answers).length;
+      const left = total - answered;
+      if (left > 0) {
+        showConfirmModal(
+          `تبقى ${left} سؤالاً بدون إجابة. هل تريد إنهاء الاختبار وعرض النتيجة الآن؟`,
+          finishQuiz
+        );
+      } else {
+        finishQuiz();
+      }
+    }
+
+    $('btnHomeFromQuiz').addEventListener('click', () => {
+      saveSession();
+      checkSavedSession();
+      showView('viewHome');
+    });
+
+    // QMap
+    function renderQMap() {
+      const grid = $('qMapGrid');
+      grid.innerHTML = '';
+      session.items.forEach((it, idx) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'qmap-dot';
+        d.textContent = idx + 1;
+        if (idx === session.index) d.classList.add('current');
+        if (session.flags[it.id]) d.classList.add('flagged');
+        const ans = session.answers[it.id];
+        if (ans !== undefined) {
+          if (session.mode === 'practice') {
+            d.classList.add(ans === it.correctKey ? 'ok' : 'bad');
+          } else {
+            d.classList.add('answered');
+          }
+        }
+        d.addEventListener('click', () => {
+          session.index = idx;
+          saveSession();
+          renderCurrentQuestion();
+        });
+        grid.appendChild(d);
+      });
+    }
+
+    $('btnToggleMap').addEventListener('click', () => {
+      const wrap = $('qMapWrap');
+      wrap.classList.toggle('hidden');
+      if (!wrap.classList.contains('hidden')) renderQMap();
+    });
+    $('btnCloseMap').addEventListener('click', () => $('qMapWrap').classList.add('hidden'));
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      if (!$('confirmModal').classList.contains('hidden')) {
+        if (e.key === 'Escape') hideConfirmModal();
+        return;
+      }
+      if ($('viewQuiz').classList.contains('hidden') || !session) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      const k = e.key.toLowerCase();
+      const item = session.items[session.index];
+      const mapKey = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+      if (k in mapKey) {
+        const origKey = item.optionKeys[mapKey[k]];
+        if (origKey) handleSelectOption(origKey);
+      } else if (k === 'arrowleft' || k === 'enter') {
+        if (session.index < session.items.length - 1) $('btnNext').click();
+      } else if (k === 'arrowright') {
+        if (session.index > 0) $('btnPrev').click();
+      } else if (k === 'f') {
+        $('btnFlag').click();
+      }
+    });
+
+    // Results
+    function finishQuiz() {
+      stopTimer();
+      session.finished = true;
+      safeRemove(STORAGE_KEY);
+      renderResults('all');
+      showView('viewResults');
+    }
+
+    function renderResults(filter) {
+      const total = session.items.length;
+      let ok = 0, bad = 0, skip = 0;
+      const wrongIds = [];
+      const perLec = {};
+
+      session.items.forEach(it => {
+        const q = getQById(it.id);
+        if (!perLec[q.lecture]) perLec[q.lecture] = { ok: 0, total: 0 };
+        perLec[q.lecture].total++;
+        const ans = session.answers[it.id];
+        if (ans === undefined) {
+          skip++;
+        } else if (ans === it.correctKey) {
+          ok++;
+          perLec[q.lecture].ok++;
+        } else {
+          bad++;
+          wrongIds.push(it.id);
+        }
+      });
+
+      const pct = total ? Math.round((ok / total) * 100) : 0;
+      $('resPct').textContent = pct + '%';
+      $('resFraction').textContent = `${ok} / ${total}`;
+      $('statOk').textContent = ok;
+      $('statBad').textContent = bad;
+      $('statSkip').textContent = skip;
+      $('statTime').textContent = formatTime(session.elapsed || 0);
+
+      // Gauge stroke
+      const circ = 326.73;
+      const circle = $('gaugeCircle');
+      circle.style.stroke = pct >= 85 ? 'var(--correct-border)' : pct >= 60 ? 'var(--primary)' : 'var(--wrong-border)';
+      setTimeout(() => {
+        circle.style.transition = 'stroke-dashoffset 0.6s ease';
+        circle.style.strokeDashoffset = String(circ * (1 - pct / 100));
+      }, 40);
+
+      // Title
+      let title = 'تحتاج مراجعة إضافية 💪';
+      let sub = 'راجع الأسئلة الخاطئة ثم أعد المحاولة لترسيخ المعلومات.';
+      if (pct === 100) {
+        title = 'درجة كاملة! ما شاء الله 🌟';
+        sub = 'أداء مثالي في جميع الأسئلة، جاهز للاختبار بإذن الله!';
+      } else if (pct >= 90) {
+        title = 'ممتاز جداً! 👏';
+        sub = 'مستواك رائع، باقي لك مراجعة سريعة للأخطاء البسيطة فقط.';
+      } else if (pct >= 75) {
+        title = 'أداء جيد جداً 👍';
+        sub = 'أساسك قوي جداً، ركّز على الأسئلة الخاطئة وتجيب الكاملة.';
+      } else if (pct >= 60) {
+        title = 'جيد، وفيك حيل للأعلى';
+        sub = 'جرّب إعادة حل الأسئلة الخاطئة الآن لتثبيت الإجابات.';
+      }
+      $('resTitle').textContent = title;
+      $('resSubtitle').textContent = sub;
+
+      // Retry wrong button
+      const retryBtn = $('btnRetryWrong');
+      retryBtn.classList.toggle('hidden', wrongIds.length === 0);
+      retryBtn.textContent = `🔁 إعادة حل الأخطاء فقط (${wrongIds.length})`;
+      retryBtn.onclick = () => {
+        session = buildSession(wrongIds, 'practice', false, session.shuffleO);
+        saveSession();
+        showView('viewQuiz');
+        startTimer();
+        renderCurrentQuestion();
+      };
+
+      // Breakdown
+      const bd = $('lectureBreakdown');
+      bd.innerHTML = '';
+      LECTURES.forEach(lec => {
+        const st = perLec[lec.code];
+        if (!st) return;
+        const lp = Math.round((st.ok / st.total) * 100);
+        const col = lp >= 80 ? 'var(--correct-border)' : lp >= 60 ? 'var(--primary)' : 'var(--wrong-border)';
+        const row = document.createElement('div');
+        row.className = 'breakdown-row';
+        row.innerHTML = `
+          <div class="breakdown-top">
+            <span dir="ltr" style="font-family:var(--font-en);">${esc(lec.code)} — ${esc(lec.title)}</span>
+            <span>${st.ok}/${st.total} (${lp}%)</span>
+          </div>
+          <div class="breakdown-bar">
+            <div class="breakdown-fill" style="width:${lp}%; background:${col};"></div>
+          </div>
+        `;
+        bd.appendChild(row);
+      });
+
+      // Review list
+      renderReviewList(filter);
+    }
+
+    function renderReviewList(filter) {
+      document.querySelectorAll('#reviewFilters .tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === filter);
+      });
+      const list = $('reviewList');
+      list.innerHTML = '';
+
+      const filtered = session.items.filter(it => {
+        const ans = session.answers[it.id];
+        if (filter === 'wrong') return ans !== undefined && ans !== it.correctKey;
+        if (filter === 'correct') return ans === it.correctKey;
+        if (filter === 'skipped') return ans === undefined;
+        if (filter === 'flagged') return !!session.flags[it.id];
+        return true;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-soft); font-weight:600;">لا توجد أسئلة ضمن هذا التصنيف.</div>';
+        return;
+      }
+
+      filtered.forEach(it => {
+        const q = getQById(it.id);
+        const ans = session.answers[it.id];
+        const statusBadge = ans === undefined
+          ? '<span class="pill pill-neutral">بدون إجابة</span>'
+          : ans === it.correctKey
+            ? '<span class="pill pill-correct">✓ صحيحة</span>'
+            : '<span class="pill pill-wrong">✗ خاطئة</span>';
+
+        const optsHtml = it.optionKeys.map((origKey, oi) => {
+          const o = q.options.find(x => x.key === origKey);
+          let cls = 'opt-btn';
+          let sym = '';
+          if (origKey === it.correctKey) { cls += ' correct'; sym = '✓'; }
+          else if (origKey === ans) { cls += ' wrong'; sym = '✗'; }
+          else { cls += ' dimmed'; }
+          return `<div class="${cls}" style="cursor:default; min-height:42px; padding:8px 12px; font-size:0.89rem;">
+            <span class="opt-key" style="width:28px; height:28px; font-size:0.8rem;">${DISPLAY_KEYS[oi]}</span>
+            <span class="opt-text">${esc(o.text)}</span>
+            <span class="opt-status">${sym}</span>
+          </div>`;
+        }).join('');
+
+        const card = document.createElement('div');
+        card.className = 'ak-card';
+        card.innerHTML = `
+          <div class="q-header" style="margin-bottom:10px;">
+            <div class="q-tags">
+              <span class="q-tag">${esc(q.lecture)} • Q${q.qnum}</span>
+              <span class="q-page-tag">صفحة ${q.page}</span>
+              ${session.flags[it.id] ? '<span class="pill pill-warn">★ مُحدّد</span>' : ''}
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="q-text">${esc(q.question)}</div>
+          <div class="options-list">${optsHtml}</div>
+          ${q.note ? `<div class="q-note">ℹ️ ${esc(q.note)}</div>` : ''}
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('#reviewFilters .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => renderReviewList(btn.dataset.filter));
+    });
+
+    $('btnRestartSame').addEventListener('click', () => {
+      const ids = session.items.map(it => it.id);
+      session = buildSession(ids, session.mode, session.shuffleQ, session.shuffleO);
+      saveSession();
+      showView('viewQuiz');
+      startTimer();
+      renderCurrentQuestion();
+    });
+
+    $('btnHomeFromRes').addEventListener('click', () => {
+      checkSavedSession();
+      showView('viewHome');
+    });
+
+    // Answer Key View
+    let akFilterLec = 'ALL';
+
+    function openAnswerKey() {
+      akFilterLec = selectedLectures.size === 1 ? [...selectedLectures][0] : 'ALL';
+      $('akSearch').value = '';
+      renderAkTabs();
+      renderAnswerKey();
+      showView('viewKey');
+    }
+
+    function renderAkTabs() {
+      const wrap = $('akLectureTabs');
+      wrap.innerHTML = '';
+      const tabs = [{ code: 'ALL', label: 'الكل (130)' }].concat(
+        LECTURES.map(l => ({
+          code: l.code,
+          label: `${l.code} (${ALL_QUESTIONS.filter(q => q.lecture === l.code).length})`
+        }))
+      );
+      tabs.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tab-btn' + (akFilterLec === t.code ? ' active' : '');
+        b.textContent = t.label;
+        b.addEventListener('click', () => {
+          akFilterLec = t.code;
+          renderAkTabs();
+          renderAnswerKey();
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function renderAnswerKey() {
+      const term = $('akSearch').value.trim().toLowerCase();
+      const filtered = ALL_QUESTIONS.filter(q => {
+        if (akFilterLec !== 'ALL' && q.lecture !== akFilterLec) return false;
+        if (!term) return true;
+        const blob = (q.lecture + ' Q' + q.qnum + ' ' + q.question + ' ' + q.options.map(o => o.text).join(' ')).toLowerCase();
+        return blob.includes(term);
+      });
+      $('akCountLabel').textContent = `عرض ${filtered.length} سؤالاً • الإجابات الصحيحة مظللة بالأصفر`;
+      const list = $('akList');
+      list.innerHTML = '';
+      if (!filtered.length) {
+        list.innerHTML = '<div class="card" style="text-align:center; color:var(--text-soft);">لا توجد نتائج مطابقة للبحث.</div>';
+        return;
+      }
+      filtered.forEach(q => {
+        const optsHtml = q.options.map(o => {
+          const isAns = o.key === q.answer;
+          return `<div class="opt-btn ${isAns ? 'yellow-key' : ''}">
+            <span class="opt-key" style="width:28px; height:28px; font-size:0.8rem;">${o.key}</span>
+            <span class="opt-text">${esc(o.text)}</span>
+            ${isAns ? '<span class="opt-status" style="color:#a16207;">✓</span>' : ''}
+          </div>`;
+        }).join('');
+        const card = document.createElement('div');
+        card.className = 'ak-card';
+        card.innerHTML = `
+          <div class="q-header" style="margin-bottom:8px;">
+            <div class="q-tags">
+              <span class="q-tag">${esc(q.lecture)} • Q${q.qnum}</span>
+              <span class="q-page-tag">صفحة ${q.page}</span>
+              ${q.badge === 'modified' ? '<span class="pill pill-warn">مُعدّل إلى D</span>' : ''}
+              ${q.badge === 'unhighlighted' ? '<span class="pill pill-warn">كان بدون تظليل</span>' : ''}
+            </div>
+          </div>
+          <div class="q-text">${esc(q.question)}</div>
+          <div class="options-list">${optsHtml}</div>
+          ${q.note ? `<div class="q-note">ℹ️ ${esc(q.note)}</div>` : ''}
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    $('akSearch').addEventListener('input', renderAnswerKey);
+    $('btnPrintKey').addEventListener('click', () => window.print());
+    $('btnHomeFromKey').addEventListener('click', () => {
+      checkSavedSession();
+      showView('viewHome');
+    });
+
+    // Init
+    loadPrefs();
+    renderLectureGrid();
+    updateStartButton();
+    checkSavedSession();
+  </script>
+</body>
+</html>
